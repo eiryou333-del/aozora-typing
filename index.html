@@ -96,7 +96,7 @@
 #backToTop:active{background:#823b60}
 #backToTop:focus-visible{outline:3px solid #793d74;outline-offset:3px}
 @media(max-width:700px){main{padding-bottom:60px}}
-</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換あり・時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 2.4</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
+</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換あり・時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 2.5</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
 <div class="scribe-level"><strong id="scribeLevel">Lv. 1</strong><span class="scribe-title" id="scribeTitle">見習いの写本職人</span></div>
 <progress id="scribeXpBar" value="0" max="250" aria-label="次のレベルまでの経験値"></progress>
 <div class="scribe-summary"><span id="scribeXp"></span><span id="scribeRemaining"></span></div>
@@ -696,7 +696,12 @@ function percent(n){return Number(n.toFixed(6)).toString()+'%'}
 function facilityLevel(id){return Math.min(20,workshop.facilities[id]||0)}
 function treasureRollChance(t){return Math.min(1,(1+(expReady?facilityLevel('library')*.05:0))/t.odds)}
 function petLevel(id){return Math.min(100,1+Math.floor(Math.sqrt((workshop.petXp[id]||0)/30)))}
-function petQualityBonus(skill){const p=PET[workshop.petEquipped];return p&&p.skill===skill?1+petLevel(p.id)*.08:0}
+// Passive bonuses: every discovered pet contributes 5% of its old equipped effect.
+const PET_PASSIVE_FACTOR=.05;
+function petPassiveBonus(p){return p&&workshop.pets[p.id]?(1+petLevel(p.id)*.08)*PET_PASSIVE_FACTOR:0}
+function petQualityBonus(skill){return PETS.reduce((sum,p)=>sum+(p.skill===skill?petPassiveBonus(p):0),0)}
+function petPassiveText(bonus){return '高品質 +'+(bonus*.65).toFixed(3)+'%pt ／ 最高品質 +'+(bonus*.18).toFixed(3)+'%pt'}
+
 function actualOdds(m){if(m.research)return facilityLevel('research')>0?m.odds:0;return m.odds-(m.index===0&&facilityLevel('research')>0?0.1:0)}
 function matFound(id){return QN.reduce((t,_,q)=>t+(workshop.found[matKey(id,q)]||0),0)}
 function areaLabel(a){return a.hidden&&!workshop.hidden[a.id]?'❔ 未発見の秘境（'+SKILL[a.skill].name+'）':a.icon+' '+a.name+(areaReason(a)?' 🔒 '+areaReason(a):'')}
@@ -932,7 +937,8 @@ function renderGather(root){
  const drop=wsBox(root,'入手できる素材','1回の採取で1素材。超レア素材も抽選！');
  for(const m of a.materials){const line=wsEl('div',m.icon+' '+m.name+'　'+percent(actualOdds(m))+' ／ 累計 '+matFound(m.id)+'個','ws-drop');if(!actualOdds(m))line.append(wsEl('span','（研究所 Lv.1 で解放）','mini'));drop.append(line)}
  drop.append(wsEl('p','更新後の抽選 '+(workshop.areaRolls[a.id]||0).toLocaleString()+' 回','hint'));
- drop.append(wsEl('p','品質確率：通常 '+rates[0].toFixed(1)+'% ／ 高品質 '+rates[1].toFixed(1)+'% ／ 最高品質 '+rates[2].toFixed(1)+'%','hint'));
+ drop.append(wsEl('p','品質確率：通常 '+rates[0].toFixed(3)+'% ／ 高品質 '+rates[1].toFixed(3)+'% ／ 最高品質 '+rates[2].toFixed(3)+'%','hint'));
+ drop.append(wsEl('p','🐾 ペットの常時効果：'+petPassiveText(petQualityBonus(a.skill))+'（品質確率上限適用前）','mini'));
  const skills=wsBox(root,'採取熟練度','入力済みの本文1文字につき現在の採取技能に1 XP。');
  for(const sk of SKILLS){const lv=wsLv(sk.id),row=wsEl('div','','ws-skill');row.append(wsEl('div',sk.icon+' '+sk.name+'　Lv.'+lv.level+'　'+lv.within.toLocaleString()+'/'+lv.need.toLocaleString()+' XP','mini'),wsProgress(lv));skills.append(row)}
  const locked=AREAS.filter(x=>areaReason(x));if(locked.length){const details=wsEl('details');details.append(wsEl('summary','未解放エリア '+locked.length+'か所'));for(const x of locked)details.append(wsEl('div',areaLabel(x),'mini ws-drop'));root.append(details)}
@@ -1194,12 +1200,22 @@ function renderProcessing(root){
 }
 function renderPets(root){
  const n=Object.keys(workshop.pets).length;
- const top=wsBox(root,'ペット図鑑 '+n+' / '+PETS.length,'1匹だけ同行。採取時に経験値を獲得。同じ技能の採取品質にボーナス。お世話・自動採取・時間制限なし。');
+ const top=wsBox(root,'ペット図鑑 '+n+' / '+PETS.length,'発見済みのペットは全員、対応する採取技能にごく小さな常時効果を発揮。育成で少しずつ増加します。同行に追加の品質効果はありません。');
  top.append(wsProgress({within:n,need:PETS.length}));
- const p=PET[workshop.petEquipped];top.append(wsEl('div','同行中：'+(p?p.icon+' '+p.name+' Lv.'+petLevel(p.id):'なし'),'mini'));
- if(p)top.append(wsButton('同行を解除',()=>{workshop.petEquipped='';finishWs('ペットを休ませた。')},false,true));
- for(const p of PETS){if(AREA[p.area].hidden&&!workshop.hidden[p.area])continue;const have=workshop.pets[p.id]||0,row=wsBox(root,(have?p.icon:'❔')+' '+(have?p.name:'未発見ペット'),AREA[p.area].name+' · 発見確率 '+percent(p.odds));
-  if(have){row.append(wsEl('div','Lv.'+petLevel(p.id)+' ／ 遭遇 '+have+'回 ／ '+(workshop.petXp[p.id]||0)+' XP','mini'),wsButton(workshop.petEquipped===p.id?'同行中':'一緒に採取する',()=>{workshop.petEquipped=p.id;finishWs(p.name+'が仲間になった！')},workshop.petEquipped===p.id))}
+ const total=wsBox(root,'🐾 ペットのパッシブ効果 合計','旧同行ボーナスの5%ずつを全発見済みペットから合算。%ptは確率の加算幅（上限適用前）。重複は効果の個数ではなく育成XPに反映。');
+ for(const sk of SKILLS){const num=PETS.filter(p=>p.skill===sk.id&&workshop.pets[p.id]).length;total.append(wsEl('div',sk.icon+' '+sk.name+'（'+num+'匹）　'+petPassiveText(petQualityBonus(sk.id)),'mini ws-drop'))}
+ const p=PET[workshop.petEquipped];top.append(wsEl('div','育成中：'+(p?p.icon+' '+p.name+' Lv.'+petLevel(p.id):'なし'),'mini'));
+ top.append(wsEl('p','育成ペットは1匹選択。採取成功1回につき1 XP、同じペットの再発見で30 XP。育成対象を外してもパッシブ効果は続きます。','hint'));
+ if(p)top.append(wsButton('育成対象を解除',()=>{workshop.petEquipped='';finishWs('育成をお休み。パッシブ効果は有効のまま！')},false,true));
+ for(const p of PETS){
+  if(AREA[p.area].hidden&&!workshop.hidden[p.area])continue;
+  const have=workshop.pets[p.id]||0,row=wsBox(root,(have?p.icon:'❔')+' '+(have?p.name:'未発見ペット'),AREA[p.area].name+' · 発見確率 '+percent(p.odds));
+  if(have){
+   const level=petLevel(p.id),xp=workshop.petXp[p.id]||0;
+   row.append(wsEl('div','Lv.'+level+' ／ 遭遇 '+have+'回 ／ '+xp+' XP'+(level<100?' ／ 次まで '+(30*level*level-xp)+' XP':' ／ 最大レベル'),'mini'),
+    wsEl('div','🐾 '+SKILL[p.skill].name+'：'+petPassiveText(petPassiveBonus(p))+'（常時有効）','ok'),
+    wsButton(workshop.petEquipped===p.id?'育成中':'このペットを育成する',()=>{workshop.petEquipped=p.id;finishWs(p.name+'の育成を開始！')},workshop.petEquipped===p.id));
+  }else row.append(wsEl('div','発見すると '+SKILL[p.skill].name+' に小さな常時効果','mini'));
  }
 }
 function renderGearBook(root){
@@ -1249,7 +1265,7 @@ function renderWiki(){
  for(const [id,label] of cats)tabs.append(wsButton(label,()=>{wikiCategory=id;renderWiki()},false,wikiCategory!==id));
  let count=0;
  const row=(category,heading,lines)=>{if(wikiCategory!=='all'&&wikiCategory!==category)return;if(q&&![heading,...lines].join(' ').toLowerCase().includes(q))return;count++;wikiDetails(root,heading,lines)};
- row('guide','🔰 はじめに', ['採取：小説1問の正解で1回、または50文字ごとに1回。時間制限・スタミナなし。','1文字につき選んだ採取技能に1 XP。採取Lv.8・ランク1装備で第2エリア、Lv.20・ランク2装備で第3エリア。','タイピング加工：選択したレシピを1問につき1個加工。通常素材が不足した場合、1回採取に切り替わる。','素材の品質：通常品質・高品質・最高品質は別々に扱い、以前の品質不問は通常品質のみ。製作・加工・施設建築・納品では指定品質でなければ使えません。','博物館：3品質を個別に寄贈。装備図鑑：製作・強化履歴を+0〜+15まで保存。','装備強化：同種・同強化値の装備3個を使用。失敗時1個消費。','製作目標：自動進行ONで不足素材（加工の原料を含む）の入手先へ移動し、採取可能な原料がそろうと1問ごとに必要な加工品を自動加工。通常品質のみを消費。未解放の場所には移動しません。装備製作は手動。手動で採取場所または加工モードを選ぶと自動進行OFF。依頼納品も目標に設定でき、必要な品質・個数を自動判定。目標件数は1・5・10・20・50・100件から設定（納品は1件ずつ手動）。装備製作と納品は同時に1つの目標のみ。','セーブは端末内。既存の本棚・進捗・工房を含むバックアップを定期的に保存。']);
+ row('guide','🔰 はじめに', ['採取：小説1問の正解で1回、または50文字ごとに1回。時間制限・スタミナなし。','1文字につき選んだ採取技能に1 XP。採取Lv.8・ランク1装備で第2エリア、Lv.20・ランク2装備で第3エリア。','タイピング加工：選択したレシピを1問につき1個加工。通常素材が不足した場合、1回採取に切り替わる。','素材の品質：通常品質・高品質・最高品質は別々に扱い、以前の品質不問は通常品質のみ。製作・加工・施設建築・納品では指定品質でなければ使えません。','博物館：3品質を個別に寄贈。装備図鑑：製作・強化履歴を+0〜+15まで保存。','装備強化：同種・同強化値の装備3個を使用。失敗時1個消費。','製作目標：自動進行ONで不足素材（加工の原料を含む）の入手先へ移動し、採取可能な原料がそろうと1問ごとに必要な加工品を自動加工。通常品質のみを消費。未解放の場所には移動しません。装備製作は手動。手動で採取場所または加工モードを選ぶと自動進行OFF。依頼納品も目標に設定でき、必要な品質・個数を自動判定。目標件数は1・5・10・20・50・100件から設定（納品は1件ずつ手動）。装備製作と納品は同時に1つの目標のみ。','ペット：発見した全ペットが対応技能に微量のパッシブ効果を発揮（旧同行効果の5%）。1匹を育成対象に選択可能。同行自体に追加効果なし。','セーブは端末内。既存の本棚・進捗・工房を含むバックアップを定期的に保存。']);
  row('guide','❔ 秘境', ['各技能の通常エリアで採取ごとに0.05%（1/2,000）でその技能の秘境を発見。','発見後は永久に選択可能。未発見の地名・素材・ペットはWikiでも隠しています。']);
  for(const a of AREAS){if(a.hidden&&!workshop.hidden[a.id])continue;row('area',a.icon+' '+a.name,[SKILL[a.skill].name+' ／ '+(a.hidden?'発見済みの秘境':a.tier===0?'最初から入場可能':a.tier===1?'採取 Lv.8 ＋ ランク1以上の道具':'採取 Lv.20 ＋ ランク2以上の道具'),...a.materials.map(m=>m.icon+' '+m.name+'：'+percent(actualOdds(m))+(m.research?'（研究所Lv.1で0.1%）':'')), '抽選回数（更新後）：'+(workshop.areaRolls[a.id]||0),'ペット遭遇：'+percent(PETS.find(p=>p.area===a.id).odds)])}
  for(const m of MATERIALS){const a=AREA[m.area];if(a.hidden&&!workshop.hidden[a.id])continue;const uses=RECIPE.filter(r=>recipeVisible(r)&&r.req.some(n=>n.kind==='mat'&&n.id===m.id)).map(r=>r.name),process=PROCESS.filter(p=>p.req.some(n=>n.kind==='mat'&&n.id===m.id)).map(p=>p.name),fac=FACILITIES.filter(f=>f.req.some(n=>n.id===m.id)).map(f=>f.name);row('material',m.icon+' '+m.name,['入手：'+a.name+' ／ '+percent(actualOdds(m))+(m.research?'（研究所Lv.1で解放）':''),'在庫：'+ownedMat(m.id)+'個 ／ 累計 '+matFound(m.id)+'個','品質：'+QN.map((q,i)=>q+' '+ownedMat(m.id,i)+'個').join('、'),'製作：'+(uses.join('、')||'なし'),'加工：'+(process.join('、')||'なし'),'施設：'+(fac.join('、')||'なし'),'博物館・大量納品対応'])}
@@ -1257,7 +1273,7 @@ function renderWiki(){
  for(const r of RECIPE){if(!recipeVisible(r))continue;row('gear',r.icon+' '+r.name,[SKILL[r.skill].craft+' Lv.'+r.needLv+(r.facility?' ＋ '+FAC[r.facility].name+' Lv.1':''),fmt(r.req),r.slot==='charm'?'全技能の品質改善：効果 '+r.bonus:'道具ランク '+r.rank+' ／ 品質改善：効果 '+r.bonus,'強化上限 +15'])}
  for(const p of PROCESS)row('process',p.icon+' '+p.name,[P_SKILL[p.skill].name+' Lv.'+p.level+(p.facility?' ＋ '+FAC[p.facility].name+' Lv.1':''),fmt(p.req),'用途：'+[...RECIPE.filter(r=>r.req.some(n=>n.kind==='processed'&&n.id===p.id)).map(r=>r.name),...PROCESS.filter(r=>r.req.some(n=>n.kind==='processed'&&n.id===p.id)).map(r=>r.name),...FACILITIES.filter(f=>f.extra.some(n=>n.id===p.id)).map(f=>f.name)].join('、')]);
  for(const f of FACILITIES)row('facility',f.icon+' '+f.name+' Lv.'+facilityLevel(f.id),[f.desc,'最大Lv.20','次の建築条件：'+fmt(facilityNeeds(f))]);
- for(const p of PETS){if(AREA[p.area].hidden&&!workshop.hidden[p.area])continue;row('pet',p.icon+' '+p.name,['入手：'+AREA[p.area].name,'遭遇確率：'+percent(p.odds),'所持 '+(workshop.pets[p.id]||0)+' ／ 同行で同技能の品質上昇。重複でXP+30。'])}
+ for(const p of PETS){if(AREA[p.area].hidden&&!workshop.hidden[p.area])continue;row('pet',p.icon+' '+p.name,['入手：'+AREA[p.area].name,'遭遇確率：'+percent(p.odds),'所持 '+(workshop.pets[p.id]||0)+' ／ 発見後、対応技能に常時効果。育成で上昇。重複でXP+30。','パッシブ：'+(workshop.pets[p.id]?petPassiveText(petPassiveBonus(p)):'未発見（効果なし）')+'（品質確率上限適用前）'])}
  for(const t of TREASURES)row('treasure',t.icon+' '+t.name,['1問ごとに独立抽選：'+percent(treasureRollChance(t)*100)+' ／ 基本 1/'+t.odds.toLocaleString(),'所持 '+(rewardState.items[t.id]?.count||0),'用途：'+RECIPE.filter(r=>r.req.some(n=>n.kind==='treasure'&&n.id===t.id)).map(r=>r.name).join('、')]);
  row('delivery','📦 習熟称号と工房券',['依頼納品は工房券を獲得。単品納品は1個ずつ行い、節目で称号と工房券を獲得。','称号：'+MILESTONES.map((n,i)=>n.toLocaleString()+'個 '+TITLES[i]).join('、'),'同じ素材を依頼で納品した分も進捗に加算。']);
  if(!count)root.append(wsEl('p','該当する情報がありません。','hint'));
