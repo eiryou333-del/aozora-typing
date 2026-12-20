@@ -96,7 +96,7 @@
 #backToTop:active{background:#823b60}
 #backToTop:focus-visible{outline:3px solid #793d74;outline-offset:3px}
 @media(max-width:700px){main{padding-bottom:60px}}
-</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換あり・時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 2.7</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
+</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換あり・時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 2.8</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
 <div class="scribe-level"><strong id="scribeLevel">Lv. 1</strong><span class="scribe-title" id="scribeTitle">見習いの写本職人</span></div>
 <progress id="scribeXpBar" value="0" max="250" aria-label="次のレベルまでの経験値"></progress>
 <div class="scribe-summary"><span id="scribeXp"></span><span id="scribeRemaining"></span></div>
@@ -690,7 +690,7 @@ function sanitizeExpansion(x){
  const bookStats={};
  for(const [id,b] of Object.entries(x.bookStats||{}).slice(0,10000))if(b&&typeof b==='object'&&!['__proto__','constructor','prototype'].includes(id))bookStats[id]={rolls:wsInt(b.rolls),chars:wsInt(b.chars),processed:wsInt(b.processed),title:String(b.title||'').slice(0,200)};
  const processed=wsMapCounts(x.processed,Object.keys(PROC)),procFound=wsMapCounts(x.procFound,Object.keys(PROC));for(const [k,n] of Object.entries(processed))procFound[k]=Math.max(procFound[k]||0,n);
- return {gearFound,deliveredMat,hidden,pets,petXp,petEquipped:pets[x.petEquipped]?x.petEquipped:'',facilities:wsMapCounts(x.facilities,Object.keys(FAC)),processed,procFound,procXp:wsMapCounts(x.procXp,Object.keys(P_SKILL)),areaRolls:wsMapCounts(x.areaRolls,Object.keys(AREA)),carry:wsMapCounts(x.carry,Object.keys(AREA)),mode:['question','characters','process'].includes(x.mode)?x.mode:'question',processTarget:PROC[x.processTarget]?x.processTarget:PROCESS[0].id,targetRecipe:RECIPES[x.targetRecipe]&&!CONTRACT_BY_ID[x.targetContract]?x.targetRecipe:'',targetContract:CONTRACT_BY_ID[x.targetContract]?x.targetContract:'',targetContractCount:CONTRACT_BY_ID[x.targetContract]?Math.max(1,Math.min(100,wsInt(x.targetContractCount)||1)):1,targetAuto:!!((RECIPES[x.targetRecipe]||CONTRACT_BY_ID[x.targetContract])&&x.targetAuto===true),targetMat:MAT[x.targetMat]?x.targetMat:'',bookStats,lastEvent:'',rareHit:false};
+ return {...sanitizeGrowth(x),gearFound,deliveredMat,hidden,pets,petXp,petEquipped:pets[x.petEquipped]?x.petEquipped:'',facilities:wsMapCounts(x.facilities,Object.keys(FAC)),processed,procFound,procXp:wsMapCounts(x.procXp,Object.keys(P_SKILL)),areaRolls:wsMapCounts(x.areaRolls,Object.keys(AREA)),carry:wsMapCounts(x.carry,Object.keys(AREA)),mode:['question','characters','process'].includes(x.mode)?x.mode:'question',processTarget:PROC[x.processTarget]?x.processTarget:PROCESS[0].id,targetRecipe:RECIPES[x.targetRecipe]&&!CONTRACT_BY_ID[x.targetContract]?x.targetRecipe:'',targetContract:CONTRACT_BY_ID[x.targetContract]?x.targetContract:'',targetContractCount:CONTRACT_BY_ID[x.targetContract]?Math.max(1,Math.min(100,wsInt(x.targetContractCount)||1)):1,targetAuto:!!((RECIPES[x.targetRecipe]||CONTRACT_BY_ID[x.targetContract]||sanitizeExtraGoal(x.extraGoal))&&x.targetAuto===true),targetMat:MAT[x.targetMat]?x.targetMat:'',bookStats,lastEvent:'',rareHit:false};
 }
 function percent(n){return Number(n.toFixed(6)).toString()+'%'}
 function facilityLevel(id){return Math.min(20,workshop.facilities[id]||0)}
@@ -702,7 +702,12 @@ function petPassiveBonus(p){return p&&workshop.pets[p.id]?(1+petLevel(p.id)*.08)
 function petQualityBonus(skill){return PETS.reduce((sum,p)=>sum+(p.skill===skill?petPassiveBonus(p):0),0)}
 function petPassiveText(bonus){return '高品質 +'+(bonus*.65).toFixed(3)+'%pt ／ 最高品質 +'+(bonus*.18).toFixed(3)+'%pt'}
 
-function actualOdds(m){if(m.research)return facilityLevel('research')>0?m.odds:0;return m.odds-(m.index===0&&facilityLevel('research')>0?0.1:0)}
+function actualOdds(m){
+ if(m.research)return facilityLevel('research')>0?m.odds:0;
+ if(m.index>=3)return m.odds*rareMultiplier(m);
+ if(m.index===0){const extra=AREA[m.area].materials.filter(x=>x.index>=3&&!x.research).reduce((n,x)=>n+x.odds*(rareMultiplier(x)-1),0);return m.odds-(facilityLevel('research')>0?.1:0)-extra}
+ return m.odds;
+}
 function matFound(id){return QN.reduce((t,_,q)=>t+(workshop.found[matKey(id,q)]||0),0)}
 function areaLabel(a){return a.hidden&&!workshop.hidden[a.id]?'❔ 未発見の秘境（'+SKILL[a.skill].name+'）':a.icon+' '+a.name+(areaReason(a)?' 🔒 '+areaReason(a):'')}
 function procLevel(id){const xp=workshop.procXp[id]||0;return {level:1+Math.floor(xp/100),within:xp%100,need:100}}
@@ -714,7 +719,7 @@ function processOne(p,manual){
  if(!spendNeeds(p.req))return false;
  workshop.processed[p.id]=clampSum(workshop.processed[p.id],1);workshop.procFound[p.id]=clampSum(workshop.procFound[p.id],1);
  const extra=p.skill==='saw'?facilityLevel('woodshop'):p.skill==='cook'?facilityLevel('kitchen'):0;
- workshop.procXp[p.skill]=clampSum(workshop.procXp[p.skill],Math.round(p.xp*(1+extra*.05)));
+ const baseXp=Math.round(p.xp*(1+extra*.05));workshop.procXp[p.skill]=clampSum(workshop.procXp[p.skill],baseXp);bonusXP('procXp',p.skill,baseXp,processMastery(p)*5);dailyProgress('proc',p.id);
  if(manual)finishWs(p.icon+' '+p.name+' ×1 を加工！');return true;
 }
 const MILESTONES=[100,1000,10000,100000,1000000];
@@ -722,10 +727,174 @@ const TITLES=['見習い','熟練','達人','守護者','伝説'];
 function addDelivered(id,n){const old=workshop.deliveredMat[id]||0,next=clampSum(old,n);workshop.deliveredMat[id]=next;return MILESTONES.filter(t=>old<t&&next>=t);}
 function bulkDeliver(id){if(!MAT[id]||!ownedMat(id,0))return;if(!wsConfirmConsume([materialNeed(id,1)],MAT[id].name+'を納品'))return;
  if(!spendNeeds([materialNeed(id,1)]))return;const hit=addDelivered(id,1);workshop.seals=clampSum(workshop.seals,hit.length?hit.reduce((sum,t)=>sum+10*(MILESTONES.indexOf(t)+1),0):0);
- finishWs(MAT[id].name+' ×1 納品'+(hit.length?'！ 称号解放・工房券獲得！':'！'));
+ completeBulkGoal(id);finishWs(MAT[id].name+' ×1 納品'+(hit.length?'！ 称号解放・工房券獲得！':'！'));
 }
 function facilityNeeds(f){const lv=facilityLevel(f.id);return f.req.map(n=>({...n,n:n.n*(lv+1)})).concat(lv?f.extra.map(n=>({...n,n:n.n*lv})):[])}
-function buildFacility(id){const f=FAC[id],lv=facilityLevel(id);if(!f||lv>=20)return;const req=facilityNeeds(f);if(!hasNeeds(req)||!wsConfirmConsume(req,f.name+'を建築・拡張')||!spendNeeds(req))return;workshop.facilities[id]=lv+1;finishWs(f.icon+' '+f.name+' Lv.'+(lv+1)+' 完成！')}
+function buildFacility(id){const f=FAC[id],lv=facilityLevel(id);if(!f||lv>=20)return;const req=facilityNeeds(f);if(!hasNeeds(req)||!wsConfirmConsume(req,f.name+'を建築・拡張')||!spendNeeds(req))return;workshop.facilities[id]=lv+1;completeExtra('facility',id);finishWs(f.icon+' '+f.name+' Lv.'+(lv+1)+' 完成！')}
+
+// Persistent, capped growth. Basis points: 100 bp = 1% relative bonus.
+const GROWTH_STEPS=[100,1000,10000,100000,1000000];
+const AREA_STEPS=[100,1000,10000,100000,1000000];
+const STR_STEPS=[10,100,1000,10000,100000];
+const EXTRA_GOAL_LABELS={mat:'素材在庫目標',proc:'加工品在庫目標',treasure:'宝物在庫目標',batch:'複数製作目標',facility:'建築目標',museum:'展示目標',bulk:'大量納品目標',village:'村の提供目標',research:'素材研究目標',daily:'デイリー目標'};
+const VILLAGE_GOODS={branch:1,stone:1,fish:1,tablet:1,sap:2,iron:2,shell:2,oldpaper:2};
+function countSteps(n,steps=GROWTH_STEPS){return steps.filter(x=>n>=x).length}
+function materialMastery(m){return countSteps(matFound(m.id))}
+function processMastery(p){return countSteps(workshop.procFound[p.id]||0,[10,100,1000,10000,100000])}
+function areaMastery(a){return countSteps(workshop.areaRolls[a.id]||0,AREA_STEPS)}
+function strengthMastery(){return countSteps(workshop.strengthAttempts,STR_STEPS)}
+function museumCompleteCount(){return MATERIALS.reduce((n,m)=>n+(QN.every((_,q)=>workshop.museum[matKey(m.id,q)])?1:0),0)}
+function museumBP(){return Math.min(200,museumCompleteCount()*2)}
+function titleCount(){return Object.values(workshop.deliveredMat).reduce((n,v)=>n+countSteps(v),0)}
+function bookCount(){return Object.values(completedWorks||{}).filter(v=>v===true).length}
+function villageLevel(){return Math.min(10000,1+Math.floor(Math.sqrt(workshop.village.points/100)))}
+function gatherGlobalBP(){return Math.min(50,titleCount())+Math.min(50,bookCount()*5)+Math.min(50,villageLevel()-1)}
+function researchLevel(m){return Math.min(10,workshop.materialResearch[m.id]||0)}
+function rareMultiplier(m){return 1+(museumBP()+areaMastery(AREA[m.area])*10+researchLevel(m)*10)/10000}
+function areaPetMultiplier(a){return 1+areaMastery(a)*10/10000}
+function relativeText(bp){return '+'+(bp/100).toFixed(2)+'%'}
+function bonusXP(group,id,base,bp){
+ const k=group+':'+id,scaled=base*bp+(workshop.xpRemainder[k]||0),whole=Math.floor(scaled/10000);
+ workshop.xpRemainder[k]=scaled%10000;if(whole)workshop[group][id]=clampSum(workshop[group][id],whole)
+}
+function sanitizeExtraGoal(x){
+ if(!x||!Object.hasOwn(EXTRA_GOAL_LABELS,x.kind))return null;
+ const kind=x.kind,id=String(x.id||''),q=Number(x.q),count=Math.max(1,Math.min(10000,wsInt(x.count)||1));
+ if(['mat','museum','bulk','research','village'].includes(kind)&&!MAT[id])return null;
+ if(kind==='batch'&&!RECIPES[id]||kind==='proc'&&!PROC[id]||kind==='facility'&&!FAC[id]||kind==='treasure'&&!TREASURES.some(t=>t.id===id))return null;
+ if(kind==='village'&&!VILLAGE_GOODS[id]||kind==='research'&&(MAT[id].index<3||MAT[id].research))return null;
+ if(['mat','museum'].includes(kind)&&(!Number.isInteger(q)||q<0||q>2))return null;
+ if(kind==='daily'&&(!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date))||!['all','mat1','mat2','proc'].includes(id)))return null;
+ return {kind,id,q:['mat','museum'].includes(kind)?q:0,count:['mat','proc','bulk','village','treasure','batch'].includes(kind)?count:1,...(kind==='daily'?{date:x.date}:{})}
+}
+function sanitizeGrowth(x){
+ const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+ const daily=x.daily&&validDay(x.daily.date)?{date:x.daily.date,mat:wsMapCounts(x.daily.mat,Object.keys(MAT)),proc:wsMapCounts(x.daily.proc,Object.keys(PROC))}:{date:'',mat:{},proc:{}};
+ const stamps={};for(const d of Object.keys(x.stamps||{}))if(validDay(d)&&x.stamps[d]===true)stamps[d]=true;
+ const remainder={};for(const k of [...SKILL_KEYS.map(i=>'skills:'+i),...Object.keys(P_SKILL).map(i=>'procXp:'+i)])remainder[k]=Math.min(9999,wsInt(x.xpRemainder?.[k]));
+ const research=wsMapCounts(x.materialResearch,MATERIALS.filter(m=>m.index>=3&&!m.research).map(m=>m.id));for(const k in research)research[k]=Math.min(10,research[k]);
+ const extraGoal=sanitizeExtraGoal(x.extraGoal);
+ return {extraGoal,daily,stamps,xpRemainder:remainder,materialResearch:research,strengthAttempts:wsInt(x.strengthAttempts),village:{points:wsInt(x.village?.points),given:wsMapCounts(x.village?.given,Object.keys(VILLAGE_GOODS))}};
+}
+// Daily tasks rotate over always-accessible starting-area materials and level 1 processing.
+function ensureDaily(){
+ const d=localDate();
+ if(workshop.daily.date!==d){workshop.daily={date:d,mat:{},proc:{}};if(workshop.extraGoal?.kind==='daily'&&workshop.extraGoal.date!==d){workshop.extraGoal=null;workshop.targetAuto=false}}
+ return workshop.daily;
+}
+function dailyTasks(){
+ const d=ensureDaily().date,day=Math.floor(Date.parse(d+'T00:00:00Z')/86400000),areas=AREAS.filter(a=>a.tier===0&&!a.hidden);
+ const a=areas[day%areas.length],b=areas[(day+1+Math.floor(day/areas.length)%3)%areas.length];
+ const recipes=PROCESS.filter(p=>p.level===1&&!p.facility);
+ return [{key:'mat1',kind:'mat',id:a.materials[0].id,n:10},{key:'mat2',kind:'mat',id:b.materials[1].id,n:5},{key:'proc',kind:'proc',id:recipes[day%recipes.length].id,n:3}]
+}
+function dailyLeft(t){return Math.max(0,t.n-(ensureDaily()[t.kind][t.id]||0))}
+function dailyTaskName(t){return t.kind==='mat'?MAT[t.id].name+'（通常）を採取':PROC[t.id].name+'を加工'}
+function dailyProgress(kind,id){
+ const d=ensureDaily();d[kind][id]=clampSum(d[kind][id],1);
+ if(!workshop.stamps[d.date]&&dailyTasks().every(t=>dailyLeft(t)===0))workshop.stamps[d.date]=true;
+}
+function extraGoalObject(g){
+ if(!g)return null;
+ const r={id:g.id,extra:g,goalType:'extra',name:'',req:[]};
+ const m=MAT[g.id],p=PROC[g.id],f=FAC[g.id];
+ switch(g.kind){
+ case 'mat':r.name=m.name+' ['+QN[g.q]+'] ×'+g.count;r.req=[materialNeed(g.id,g.count,g.q)];break;
+ case 'proc':r.name=p.name+' ×'+g.count;r.req=[processedNeed(g.id,g.count)];break;
+ case 'treasure':r.name=TREASURES.find(x=>x.id===g.id).name+' ×'+g.count;r.req=[treasureNeed(g.id,g.count)];break;
+ case 'batch':{const rec=RECIPES[g.id];r.name=rec.name+' 製作あと '+g.count+'個';r.req=rec.req.map(n=>({...n,n:n.n*g.count}));r.skill=rec.skill;r.facility=rec.facility;r.needLv=rec.needLv;break;}
+ case 'facility':r.name=f.name+' Lv.'+Math.min(20,facilityLevel(g.id)+1);r.req=facilityLevel(g.id)<20?facilityNeeds(f):[];break;
+ case 'museum':r.name=m.name+' ['+QN[g.q]+'] を展示';r.req=workshop.museum[matKey(g.id,g.q)]?[]:[materialNeed(g.id,1,g.q)];break;
+ case 'bulk':r.name=m.name+' 納品あと '+g.count+'個';r.req=[materialNeed(g.id,g.count)];break;
+ case 'village':r.name='村へ '+m.name+' ×'+g.count+'を提供';r.req=[materialNeed(g.id,g.count)];break;
+ case 'research':r.name=m.name+'の研究 Lv.'+Math.min(10,researchLevel(m)+1);r.req=researchLevel(m)<10?[materialNeed(g.id,1)]:[];break;
+ case 'daily':{
+  const tasks=dailyTasks(),t=tasks.find(t=>(g.id==='all'||g.id===t.key)&&dailyLeft(t)>0);
+  r.name=t?(g.id==='all'?'全デイリー：':'')+dailyTaskName(t)+' あと '+dailyLeft(t)+'個':g.id==='all'?'全デイリー達成！':'デイリー達成！';
+  if(t){const n=t.kind==='mat'?materialNeed(t.id,1):processedNeed(t.id,1);n.n=clampSum(needHave(n),dailyLeft(t));r.req=[n]}break;
+ }
+ }
+ return r
+}
+function setExtraGoal(kind,id,q=0,count=1,adjust=false){
+ ensureDaily();
+ const g=sanitizeExtraGoal({kind,id,q,count,date:localDate()});if(!g)return;
+ const old=workshop.extraGoal;
+ if(!adjust&&old?.kind===g.kind&&old.id===g.id&&old.q===g.q){cancelGoal();return}
+ if(MAT[id]&&AREA[MAT[id].area].hidden&&!workshop.hidden[MAT[id].area])return;
+ if(g.kind==='batch'&&!recipeVisible(RECIPES[g.id]))return;
+ const r=extraGoalObject(g);if(!goalWarning(r)){renderWorkshop();return}
+ activateGoal(r);
+}
+function completeExtra(kind,id,q=0){
+ const g=workshop.extraGoal;if(g?.kind===kind&&g.id===id&&g.q===q)clearGoal();
+}
+function completeBulkGoal(id){
+ const g=workshop.extraGoal;if(g?.kind==='bulk'&&g.id===id){if(g.count<=1)clearGoal();else g.count--}
+}
+function extraManual(kind){return ['facility','museum','bulk','village','research','batch'].includes(kind)}
+function extraReadyLabel(r){
+ return ({batch:'1個製作',facility:'施設を建築・拡張',museum:'寄贈する',bulk:'1個納品',village:'村へ提供する',research:'1個研究する'})[r.extra.kind]||'目標達成！';
+}
+function performExtraGoal(g){
+ if(g.kind==='batch')craftItem(g.id);
+ if(g.kind==='facility')buildFacility(g.id);
+ if(g.kind==='museum')donateMaterial(g.id,g.q);
+ if(g.kind==='bulk')bulkDeliver(g.id);
+ if(g.kind==='village')villageDonate(g.id,g.count);
+ if(g.kind==='research')researchMaterial(g.id);
+}
+function villageDonate(id,n){
+ const value=VILLAGE_GOODS[id];if(!value||!Number.isSafeInteger(n)||n<1||n>10000||ownedMat(id,0)<n)return;
+ if(!confirm(MAT[id].name+'（通常）を'+n+'個、村に提供しますか？ 素材は消費されます。'))return;
+ if(!spendNeeds([materialNeed(id,n)]))return;
+ const before=villageLevel();workshop.village.given[id]=clampSum(workshop.village.given[id],n);workshop.village.points=clampSum(workshop.village.points,n*value);
+ const g=workshop.extraGoal;if(g?.kind==='village'&&g.id===id){if(n>=g.count)clearGoal();else g.count-=n}
+ finishWs('🏘️ 村に '+MAT[id].name+' ×'+n+' を提供！'+(villageLevel()>before?' 村 Lv.'+villageLevel()+' に発展！':''));
+}
+function researchMaterial(id){
+ const m=MAT[id];if(!m||m.index<3||m.research||researchLevel(m)>=10||!ownedMat(id,0))return;
+ if(!confirm(m.name+'（通常品質）を1個消費して素材研究を進めますか？'))return;
+ if(!spendNeeds([materialNeed(id,1)]))return;
+ workshop.materialResearch[id]=researchLevel(m)+1;completeExtra('research',id);finishWs('🔬 '+m.name+' 研究 Lv.'+researchLevel(m)+'！');
+}
+function renderDaily(root){
+ renderGoalPanel(root);
+ const d=ensureDaily(),tasks=dailyTasks(),done=tasks.filter(t=>!dailyLeft(t)).length,stamps=Object.keys(workshop.stamps).sort();
+ const top=wsBox(root,'📅 '+d.date+' のデイリー','通常品質の新しい採取・加工をカウント。在庫を納品する必要なし。全3件で記念スタンプ1つを自動獲得。連続ログインや能力ボーナスなし。');
+ top.append(wsProgress({within:done,need:tasks.length}),wsEl('div',done+' / '+tasks.length+' 達成'+(workshop.stamps[d.date]?' ／ 🌸 今日のスタンプ獲得！':''),'ok'),wsButton('全デイリーを自動進行目標にする',()=>setExtraGoal('daily','all'),done===tasks.length));
+ for(const t of tasks){const n=t.n-dailyLeft(t),row=wsBox(root,(n===t.n?'✅ ':'')+dailyTaskName(t),n+' / '+t.n+'個');row.append(wsProgress({within:n,need:t.n}),wsButton('このクエストを目標',()=>setExtraGoal('daily',t.key),n===t.n,true))}
+ const album=wsBox(root,'🌸 デイリースタンプ帳：'+stamps.length+'日','端末の日付に合わせて日替わり。過去の獲得記録は永続します。');
+ const milestones=[1,10,30,100,365,1000],next=milestones.find(n=>n>stamps.length);
+ for(const n of milestones)album.append(wsEl('div',(stamps.length>=n?'🏅 ':'🔒 ')+'累計 '+n+'日 記念章','mini'));
+ if(next)album.append(wsProgress({within:stamps.length,need:next}));
+ const grid=wsEl('div','','exp-grid');for(let i=34;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'),cell=wsEl('div','','exp-cell'+(workshop.stamps[k]?' done':''));cell.append(wsEl('strong',workshop.stamps[k]?'🌸':'・'),wsEl('div',k.slice(5)));grid.append(cell)}album.append(grid);
+ if(stamps.length){const detail=wsEl('details');detail.append(wsEl('summary','スタンプ獲得履歴 '+stamps.length+'日'));for(const k of stamps.slice().reverse())detail.append(wsEl('div','🌸 '+k,'mini ws-drop'));album.append(detail)}
+}
+function renderGrowth(root){
+ const top=wsBox(root,'🌱 ちりつも成長','付け替え不要。すべて微量・上限あり。整数に満たないXPも蓄積してから加算されます。タイピング採取・加工は従来どおり。');
+ const levels=[['博物館3品質完成',museumCompleteCount()+'種 ／ 希少素材 '+relativeText(museumBP())+'（最大+2%相対）'],['称号',titleCount()+'個 ／ 採取XP '+relativeText(Math.min(50,titleCount()))+'（最大+0.50%）'],['完読作品',bookCount()+'冊 ／ 採取XP '+relativeText(Math.min(50,bookCount()*5))+'（最大+0.50%）'],['村の育成','Lv.'+villageLevel()+' ／ 採取XP '+relativeText(Math.min(50,villageLevel()-1))+'（最大+0.50%）'],['強化熟練',workshop.strengthAttempts+'回 ／ 成功率 +'+(strengthMastery()*.1).toFixed(1)+'%pt（最大+0.5%pt）']];
+ for(const [name,value] of levels)top.append(wsEl('div',name+'：'+value,'ws-drop'));
+ const areas=wsBox(root,'エリアマスタリー','100・1,000・10,000・100,000・1,000,000回で各+0.1%相対。希少素材・ペット最大+0.5%。');
+ for(const a of AREAS)if(!a.hidden||workshop.hidden[a.id]){const n=workshop.areaRolls[a.id]||0,l=areaMastery(a),row=wsBox(areas,a.icon+' '+a.name+'　熟練 '+l+'/5','採取 '+n.toLocaleString()+'回 ／ 希少・ペット '+relativeText(l*10));const next=AREA_STEPS[l];if(next)row.append(wsProgress({within:n,need:next}))}
+ const mats=wsBox(root,'素材別熟練','累計採取数100・1,000・10,000・100,000・1,000,000個。各+0.05%採取XP、最大+0.25%。');
+ const details=wsEl('details');details.append(wsEl('summary','素材別の熟練度一覧'));
+ for(const m of MATERIALS)if(!AREA[m.area].hidden||workshop.hidden[m.area]){const n=matFound(m.id),l=materialMastery(m),row=wsBox(details,m.icon+' '+m.name+'　'+l+'/5',n.toLocaleString()+'個 ／ XP '+relativeText(l*5));if(GROWTH_STEPS[l])row.append(wsProgress({within:n,need:GROWTH_STEPS[l]}))}
+ mats.append(details);
+ const procs=wsBox(root,'加工品別熟練','累計加工数10・100・1,000・10,000・100,000個。各+0.05%加工XP、最大+0.25%。');
+ for(const p of PROCESS)procs.append(wsEl('div',p.icon+' '+p.name+'　'+processMastery(p)+'/5（'+(workshop.procFound[p.id]||0).toLocaleString()+'個） ／ XP '+relativeText(processMastery(p)*5),'ws-drop'));
+}
+function renderVillage(root){
+ renderGoalPanel(root);
+ const lv=villageLevel(),next=lv*lv*100,top=wsBox(root,'🏘️ はじまりの村 Lv.'+lv,'発展度 '+workshop.village.points.toLocaleString()+' / '+next.toLocaleString()+' ／ 採取XP '+relativeText(Math.min(50,lv-1))+'（最大+0.50%）');
+ top.append(wsProgress({within:Math.min(next,workshop.village.points),need:next}),wsEl('div',lv>=50?'🏙️ 繁栄の街':lv>=20?'🏘️ にぎわう街':lv>=5?'🏡 発展する村':'🏠 小さな集落','ok'));
+ top.append(wsEl('p','通常品質の素材を提供すると発展度が上昇。最大Lv.10,000。自動生産・時間制限なし。','hint'));
+ for(const [id,value] of Object.entries(VILLAGE_GOODS)){const m=MAT[id],have=ownedMat(id,0),row=wsBox(root,m.icon+' '+m.name,'通常品質 '+have+'個 ／ 累計提供 '+(workshop.village.given[id]||0)+'個 ／ 発展度 +'+value+'/個');for(const n of [1,10,100])row.append(wsButton(n+'個提供',()=>villageDonate(id,n),have<n,true));row.append(wsButton('提供目標にする',()=>setExtraGoal('village',id,0,100),false))}
+}
+function renderRareResearch(root){
+ renderGoalPanel(root);root.append(wsEl('p','希少素材を通常品質1個ずつ手動提供し、個別の研究レベルを上げます。Lv.1につきその素材の出現率+0.10%相対、上限Lv.10。品質は変更しません。','hint'));
+ for(const m of MATERIALS)if(m.index>=3&&!m.research&&(!AREA[m.area].hidden||workshop.hidden[m.area])){const level=researchLevel(m),have=ownedMat(m.id,0),row=wsBox(root,m.icon+' '+m.name+' 研究 Lv.'+level+'/10','通常品質 '+have+'個 ／ 研究効果 '+relativeText(level*10)+' ／ 現在の抽選 '+percent(actualOdds(m)));row.append(wsButton('1個研究',()=>researchMaterial(m.id),level>=10||!have),wsButton('研究目標にする',()=>setExtraGoal('research',m.id,0,1),level>=10,true))}
+}
 
 let workshop=loadWorkshop(),wsTab='gather',warehouseArea='',warehouseSearch='',recipeFilter='',equipFilter='',contractArea='',museumArea='',museumFilter='all',wsToast='';
 function saveWorkshop(){try{localStorage.setItem(WORKSHOP_KEY,JSON.stringify(workshop));$('wsSaveWarning').hidden=true}catch{$('wsSaveWarning').hidden=false}}
@@ -803,7 +972,7 @@ function drawMaterial(a,random=Math.random){
  return {m,q};
 }
 function gatherAfterTyping(chars){
- ensureArea();const goalWasReady=workshop.targetAuto&&planGoal(currentGoal(),true).materialsReady;const startMove=applyGoalRoute();const a=AREA[workshop.area],before=wsLv(a.skill).level;
+ ensureDaily();ensureArea();const goalWasReady=workshop.targetAuto&&planGoal(currentGoal(),true).materialsReady;const startMove=applyGoalRoute();const a=AREA[workshop.area],before=wsLv(a.skill).level;
  const bid=activeId,bs=workshop.bookStats[bid]||(workshop.bookStats[bid]={rolls:0,chars:0,processed:0,title:catalogue.find(c=>c.id===bid)?.title||bid});
  bs.chars=clampSum(bs.chars,chars);workshop.rareHit=false;workshop.lastEvent='';
  if(workshop.targetAuto&&currentGoal()){
@@ -824,21 +993,22 @@ function gatherAfterTyping(chars){
  let rolls=1;
  if(workshop.mode==='characters'){const total=(workshop.carry[a.id]||0)+chars;rolls=Math.floor(total/50);workshop.carry[a.id]=total%50}
  workshop.skills[a.skill]=clampSum(workshop.skills[a.skill],chars);
- const messages=[],counts={},events=[];
+ const messages=[],counts={},events=[];let matBP=0;
  for(let i=0;i<rolls;i++){
   const {m,q}=drawMaterial(a),key=matKey(m.id,q);
-  workshop.items[key]=clampSum(workshop.items[key],1);workshop.found[key]=clampSum(workshop.found[key],1);counts[key]=(counts[key]||0)+1;
+  workshop.items[key]=clampSum(workshop.items[key],1);workshop.found[key]=clampSum(workshop.found[key],1);counts[key]=(counts[key]||0)+1;matBP+=materialMastery(m)*5;if(q===0)dailyProgress('mat',m.id);
   workshop.harvests=clampSum(workshop.harvests,1);workshop.areaRolls[a.id]=clampSum(workshop.areaRolls[a.id],1);bs.rolls=clampSum(bs.rolls,1);
   workshop.last={id:m.id,q,skill:a.skill};
   if(m.index>=3&&!m.research){events.push(m.icon+' '+m.name);workshop.rareHit=true}
   const pet=PETS.find(p=>p.area===a.id);
-  if(Math.random()<pet.odds/100){const first=!workshop.pets[pet.id];workshop.pets[pet.id]=clampSum(workshop.pets[pet.id],1);if(!first)workshop.petXp[pet.id]=clampSum(workshop.petXp[pet.id],30);events.push((first?'新しいペット！ ':'仲間発見・XP+30 ')+pet.icon+pet.name);workshop.rareHit=true}
+  if(Math.random()<pet.odds*areaPetMultiplier(a)/100){const first=!workshop.pets[pet.id];workshop.pets[pet.id]=clampSum(workshop.pets[pet.id],1);if(!first)workshop.petXp[pet.id]=clampSum(workshop.petXp[pet.id],30);events.push((first?'新しいペット！ ':'仲間発見・XP+30 ')+pet.icon+pet.name);workshop.rareHit=true}
   const secret=HIDDEN_AREAS[a.skill][0];
   if(!a.hidden&&!workshop.hidden[secret]&&Math.random()<.0005){workshop.hidden[secret]=true;events.push('秘境解放！ '+AREA[secret].name);workshop.rareHit=true}
   const petId=workshop.petEquipped;
   if(petId&&workshop.pets[petId])workshop.petXp[petId]=clampSum(workshop.petXp[petId],1);
  }
  for(const [key,n] of Object.entries(counts)){const [id,q]=key.split(':');messages.push(MAT[id].icon+' '+MAT[id].name+' ['+QN[q]+'] ×'+n)}
+ bonusXP('skills',a.skill,chars,gatherGlobalBP()+(rolls?Math.floor(matBP/rolls):0));
  const after=wsLv(a.skill).level;if(after>before)events.push(SKILL[a.skill].name+' Lv.'+after+'！');
  const prefix=workshop.mode==='process'&&!workshop.targetAuto?'加工不可→採取 · ':'';
  wsToast=prefix+(events.length?events.join(' ／ ')+' · ':'')+(rolls?messages.join('、'):'あと '+(50-workshop.carry[a.id])+'文字で採取');
@@ -880,14 +1050,15 @@ function craftItem(id){
  if(!spendNeeds(r.req))return;
  const first=highestKnownGear(r)<0;const k=gearKey(id,0);workshop.tools[k]=clampSum(workshop.tools[k],1);workshop.gearFound[k]=true;
  workshop.craft[r.skill]=clampSum(workshop.craft[r.skill],Math.round(r.xp*(1+facilityLevel('atelier')*.05)));
- const completed=workshop.targetRecipe===id;if(completed){clearGoal();}
+ let completed=workshop.targetRecipe===id;const batch=workshop.extraGoal;if(batch?.kind==='batch'&&batch.id===id){if(batch.count<=1)completed=true;else batch.count--}if(completed){clearGoal();}
  finishWs(r.icon+' '+r.name+'を製作した！ '+(completed?'🎉 製作目標達成！ ':'')+(first?'🎉 装備パッシブ解放！':'強化用の装備在庫に追加！'));
 }
-function upgradeChance(lv){return Math.max(35,90-lv*10)}
+function upgradeChance(lv){return Math.max(35,90-lv*10)+strengthMastery()*.1}
 function upgradeTool(k){
  const g=parseGear(k);if(!g||g.lv>=15||(workshop.tools[k]||0)<3)return;
  const chance=upgradeChance(g.lv);
  if(!confirm(g.r.name+' +'+g.lv+' を3個使って強化します。成功確率 '+chance+'%。失敗時は1個だけ失います。続けますか？'))return;
+ workshop.strengthAttempts=clampSum(workshop.strengthAttempts,1);
  if(Math.random()*100<chance){
   const newRecord=g.lv+1>highestKnownGear(g.r);
   workshop.tools[k]-=3;const next=gearKey(g.id,g.lv+1);
@@ -919,7 +1090,7 @@ function donateMaterial(id,q){
  if(workshop.museum[key]||!(workshop.items[key]>0))return;
  if(!confirm(MAT[id].name+' ['+QN[q]+'] を1個、博物館に寄贈しますか？'))return;
  workshop.items[key]--;if(!workshop.items[key])delete workshop.items[key];
- workshop.museum[key]=true;workshop.found[key]=Math.max(workshop.found[key]||0,1);
+ workshop.museum[key]=true;workshop.found[key]=Math.max(workshop.found[key]||0,1);completeExtra('museum',id,q);
  finishWs('博物館に '+MAT[id].name+' ['+QN[q]+'] を展示した！');
 }
 // Small, native DOM components keep the original visual language and allow
@@ -947,7 +1118,7 @@ function renderWorkshop(){
  updateWorkshopTicker();
  for(const child of $('wsTabs').children){const selected=child.dataset.tab===wsTab;child.className=selected?'':'secondary';child.setAttribute('aria-pressed',String(selected))}
  const root=$('wsContent');root.replaceChildren();
- ({gather:renderGather,warehouse:renderWarehouse,craft:renderCraft,equip:renderEquip,deliver:renderDeliver,museum:renderMuseum,facility:renderFacility,process:renderProcessing,pets:renderPets,gearbook:renderGearBook,stats:renderHarvestStats,bulk:renderBulk}[wsTab]||renderGather)(root);if(!$('wikiPanel').hidden&&!document.getElementById('typingCard').classList.contains('typing-focused'))renderWiki();
+ ({gather:renderGather,warehouse:renderWarehouse,craft:renderCraft,equip:renderEquip,deliver:renderDeliver,museum:renderMuseum,facility:renderFacility,process:renderProcessing,pets:renderPets,gearbook:renderGearBook,stats:renderHarvestStats,bulk:renderBulk,growth:renderGrowth,daily:renderDaily,village:renderVillage,research:renderRareResearch}[wsTab]||renderGather)(root);if(!$('wikiPanel').hidden&&!document.getElementById('typingCard').classList.contains('typing-focused'))renderWiki();
 }
 function renderGather(root){
  const a=AREA[workshop.area],s=SKILL[a.skill],l=wsLv(a.skill);
@@ -961,6 +1132,7 @@ function renderGather(root){
  const rates=qualityRates(a);
  const drop=wsBox(root,'入手できる素材','1回の採取で1素材。超レア素材も抽選！');
  for(const m of a.materials){const line=wsEl('div',m.icon+' '+m.name+'　'+percent(actualOdds(m))+' ／ 累計 '+matFound(m.id)+'個','ws-drop');if(!actualOdds(m))line.append(wsEl('span','（研究所 Lv.1 で解放）','mini'));drop.append(line)}
+ drop.append(wsButton('このエリアの素材を目標にする',()=>{wsTab='warehouse';warehouseArea=a.id;renderWorkshop()},false,true));
  drop.append(wsEl('p','更新後の抽選 '+(workshop.areaRolls[a.id]||0).toLocaleString()+' 回','hint'));
  drop.append(wsEl('p','品質確率：通常 '+rates[0].toFixed(3)+'% ／ 高品質 '+rates[1].toFixed(3)+'% ／ 最高品質 '+rates[2].toFixed(3)+'%','hint'));
  drop.append(wsEl('p','🐾 ペットの常時効果：'+petPassiveText(petQualityBonus(a.skill))+'（品質確率上限適用前）','mini'));
@@ -970,6 +1142,7 @@ function renderGather(root){
 }
 function recipeVisible(r){return !r.req.some(n=>n.kind==='treasure'&&!rewardState.items[n.id]?.found||n.kind==='mat'&&AREA[MAT[n.id].area].hidden&&!workshop.hidden[MAT[n.id].area])}
 function renderWarehouse(root){
+ renderGoalPanel(root);
  const filter=wsEl('div','','ws-filter');
  const select=wsSelect(areaOptions(),warehouseArea,v=>{warehouseArea=v;renderWorkshop()});
  const search=document.createElement('input');search.type='search';search.placeholder='素材名を検索';search.value=warehouseSearch;search.onchange=()=>{warehouseSearch=search.value.trim();renderWorkshop()};
@@ -977,12 +1150,13 @@ function renderWarehouse(root){
  root.append(wsEl('p','素材は通常品質・高品質・最高品質で別々に保存されます。製作・加工・建築・納品は指定された品質のみ使用し、高品質・最高品質で通常品質を代用しません。','hint'));
  let count=0;for(const m of MATERIALS){if(AREA[m.area].hidden&&!workshop.hidden[m.area])continue;if((warehouseArea&&m.area!==warehouseArea)||(warehouseSearch&&!m.name.includes(warehouseSearch)))continue;count++;
   const row=wsEl('details','','ws-box');const summary=wsEl('summary',m.icon+' '+m.name+'　'+ownedMat(m.id).toLocaleString()+'個');row.append(summary);
-  const line=wsEl('div','','ws-counts');QN.forEach((q,i)=>line.append(wsEl('span',q+' '+ownedMat(m.id,i).toLocaleString())));row.append(line);
+  const line=wsEl('div','','ws-counts');QN.forEach((q,i)=>line.append(wsEl('span',q+' '+ownedMat(m.id,i).toLocaleString())));row.append(line,wsEl('div','採取熟練 '+materialMastery(m)+'/5 ／ 累計 '+matFound(m.id).toLocaleString()+'個','mini'));
+  for(let q=0;q<3;q++)row.append(wsButton(QN[q]+'を目標',()=>setExtraGoal('mat',m.id,q,10),false,true));
   const uses=RECIPE.filter(r=>recipeVisible(r)&&r.req.some(n=>n.kind==='mat'&&n.id===m.id)).map(r=>r.name);row.append(wsEl('div','入手：'+AREA[m.area].name,'mini'),wsEl('div','製作：'+(uses.length?uses.join('、'):'対象レシピなし')+' ／ 大量納品・博物館対応','mini'),wsButton('Wikiで用途を確認',()=>openWiki(m.name),false,true));root.append(row)
  }
  if(!count)root.append(wsEl('p','該当する素材がありません。','hint'));
- const processed=wsBox(root,'加工品の在庫','加工品は施設や装備に使用できます。');for(const p of PROCESS)if(workshop.procFound[p.id])processed.append(wsEl('div',p.icon+' '+p.name+' ×'+(workshop.processed[p.id]||0),'ws-drop'));
- const t=wsBox(root,'宝物の在庫','宝物は製作に使えるよ。消費しても発見した図鑑の記録は残ります。');for(const item of TREASURES){const own=rewardState.items[item.id];if(own)t.append(wsEl('div',item.icon+' '+item.name+'　所持 '+(own.count||0)+'個','ws-drop'))}
+ const processed=wsBox(root,'加工品の在庫','加工品は施設や装備に使用できます。');for(const p of PROCESS)if(workshop.procFound[p.id])processed.append(wsEl('div',p.icon+' '+p.name+' ×'+(workshop.processed[p.id]||0),'ws-drop'),wsButton(p.name+'を目標',()=>setExtraGoal('proc',p.id,0,10),false,true));
+ const t=wsBox(root,'宝物の在庫','宝物は製作に使えるよ。消費しても発見した図鑑の記録は残ります。');for(const item of TREASURES){const own=rewardState.items[item.id];if(own)t.append(wsEl('div',item.icon+' '+item.name+'　所持 '+(own.count||0)+'個','ws-drop'),wsButton('目標にする',()=>setExtraGoal('treasure',item.id,0,1),false,true))}
  if(!Object.keys(rewardState.items).length)t.append(wsEl('div','まだ宝物はありません。','mini'));
 }
 function renderCraft(root){
@@ -995,12 +1169,13 @@ function renderCraft(root){
   const l=craftLevel(r.skill),facilityOk=!r.facility||facilityLevel(r.facility)>0,unlocked=l.level>=r.needLv&&facilityOk,ok=unlocked&&hasNeeds(r.req);
   const row=wsBox(root,r.icon+' '+r.name+(r.rank?'（道具ランク'+r.rank+'）':''),SKILL[r.skill].craft+' Lv.'+r.needLv+' 以上'+(r.facility?' ＋ '+FAC[r.facility].name+' Lv.1':'')+' ／ '+Math.round(r.xp*(1+facilityLevel('atelier')*.05))+' XP');
   row.append(wsEl('div',r.slot==='charm'?'全エリアの永続パッシブ（基本効果 '+r.bonus+'）':'上位の採取エリア解放・技能の永続パッシブ','mini'),wsNeedList(r.req));
-  row.append(wsButton(ok?'手動で1個製作':!facilityOk?'施設未建築':unlocked?'材料不足':'製作レベル不足',()=>craftItem(r.id),!ok),wsButton(workshop.targetRecipe===r.id?'目標解除':'製作目標にする',()=>setGoal(r.id),false,true));
+  row.append(wsButton(ok?'手動で1個製作':!facilityOk?'施設未建築':unlocked?'材料不足':'製作レベル不足',()=>craftItem(r.id),!ok),wsButton(workshop.targetRecipe===r.id?'目標解除':'製作目標にする',()=>setGoal(r.id),false,true),wsButton('複数個の製作目標',()=>setExtraGoal('batch',r.id,0,3),false,true));
  }
 }
 function renderEquip(root){
  const summary=wsBox(root,'⚒️ 装備パッシブ','種類ごとの最高強化値が永続効果になります。各技能の道具・お守りごとに、旧最大効果の90%を主効果として適用し、残り10%以内をほかの装備の収集・強化で少しずつ加算。旧装備システムの最大効果を超えません。着脱不要！');
  summary.append(wsEl('p','同じ装備を複数作っても効果は重複しません。最高記録は強化素材として消費したり強化に失敗したりしても失われません。','hint'));
+ summary.append(wsEl('div','強化熟練 '+strengthMastery()+'/5 ／ 試行 '+workshop.strengthAttempts.toLocaleString()+'回 ／ 成功率 +'+(strengthMastery()*.1).toFixed(1)+'%pt','mini'));
  const summaries=Object.fromEntries(SLOTS.map(slot=>[slot,gearPassiveSummary(slot)]));
  for(const slot of SLOTS){
   const g=summaries[slot],name=slot==='charm'?'お守り（全技能）':SKILL[slot].name+'道具';
@@ -1032,27 +1207,30 @@ function renderDeliver(root){
   row.append(wsNeedList(c.req),wsButton(ok?'1件納品':'素材不足',()=>deliverContract(c.id),!ok),wsButton(workshop.targetContract===c.id?'目標解除':'納品目標にする',()=>setContractGoal(c.id),false,true))}
 }
 function renderMuseum(root){
+ renderGoalPanel(root);
  const found=MATERIAL_KEYS.filter(k=>workshop.found[k]>0).length,donated=Object.keys(workshop.museum).length;
  const top=wsBox(root,'博物館の収集記録','発見 '+found+' / '+MATERIAL_KEYS.length+'　展示 '+donated+' / '+MATERIAL_KEYS.length);
- const p=document.createElement('progress');p.max=MATERIAL_KEYS.length;p.value=donated;top.append(p);
+ const p=document.createElement('progress');p.max=MATERIAL_KEYS.length;p.value=donated;top.append(p,wsEl('div','3品質完成 '+museumCompleteCount()+'種 ／ 希少素材の確率 '+relativeText(museumBP())+'（相対増加）','mini'));
  root.append(wsEl('p','1素材につき3品質をそれぞれ展示できます。寄贈した素材は消費され、展示記録は永続します。','hint'));
  const filter=wsEl('div','','ws-filter');filter.append(wsSelect(areaOptions(),museumArea,v=>{museumArea=v;renderWorkshop()}),wsSelect([['all','すべて'],['found','発見済みのみ'],['donated','展示済みのみ'],['missing','未展示のみ']],museumFilter,v=>{museumFilter=v;renderWorkshop()}));root.append(filter);
  let shown=0;for(const m of MATERIALS){if(AREA[m.area].hidden&&!workshop.hidden[m.area])continue;if(museumArea&&m.area!==museumArea)continue;const qs=QN.map((_,i)=>i).filter(q=>{const k=matKey(m.id,q);return museumFilter==='all'||(museumFilter==='found'&&workshop.found[k])||(museumFilter==='donated'&&workshop.museum[k])||(museumFilter==='missing'&&!workshop.museum[k])});
  if(!qs.length)continue;shown++;const row=wsBox(root,m.icon+' '+m.name,AREA[m.area].name);
  for(const q of qs){const k=matKey(m.id,q),have=ownedMat(m.id,q),done=!!workshop.museum[k],discover=!!workshop.found[k];const l=wsEl('div','','ws-equipline');
- l.append(wsEl('span',QN[q]+'：'+(done?'展示済み':discover?'発見済み（在庫 '+have+'）':'未発見'),'mini'),wsButton(done?'展示済み':'寄贈',()=>donateMaterial(m.id,q),done||!have,true));row.append(l)}}
+ l.append(wsEl('span',QN[q]+'：'+(done?'展示済み':discover?'発見済み（在庫 '+have+'）':'未発見'),'mini'),wsButton(done?'展示済み':'寄贈',()=>donateMaterial(m.id,q),done||!have,true),wsButton('寄贈目標',()=>setExtraGoal('museum',m.id,q,1),done,true));row.append(l)}}
  if(!shown)root.append(wsEl('p','表示条件に合う素材はまだありません。','hint'));
 }
 // Unified goal navigator. Only one crafting or delivery goal can be active at a time.
 function isDeliveryGoal(r){return r?.goalType==='contract'}
 function contractGoal(c,count=1){return {...c,goalType:'contract',goalCount:count,req:c.req.map(n=>({...n,n:n.n*count}))}}
 function currentGoal(){
+ ensureDaily();
+ if(workshop.extraGoal)return extraGoalObject(workshop.extraGoal);
  const c=CONTRACT_BY_ID[workshop.targetContract];
  return c?contractGoal(c,workshop.targetContractCount||1):RECIPES[workshop.targetRecipe];
 }
-function clearGoal(){workshop.targetRecipe='';workshop.targetContract='';workshop.targetContractCount=1;workshop.targetAuto=false}
-function goalVisible(r){return isDeliveryGoal(r)?!(AREA[r.area].hidden&&!workshop.hidden[r.area]):recipeVisible(r)}
-function goalLabel(r){return isDeliveryGoal(r)?'納品目標':'製作目標'}
+function clearGoal(){workshop.extraGoal=null;workshop.targetRecipe='';workshop.targetContract='';workshop.targetContractCount=1;workshop.targetAuto=false}
+function goalVisible(r){return r.extra?true:isDeliveryGoal(r)?!(AREA[r.area].hidden&&!workshop.hidden[r.area]):recipeVisible(r)}
+function goalLabel(r){return r.extra?EXTRA_GOAL_LABELS[r.extra.kind]:isDeliveryGoal(r)?'納品目標':'製作目標'}
 function goalWarning(r){
  const plan=planGoal(r,true),warning=[];
  for(const n of plan.raw.filter(n=>n.block))warning.push('🔒 '+needName(n)+' あと '+n.left+'個：'+goalAreaName(n.m)+' ／ '+n.block);
@@ -1064,7 +1242,8 @@ function cancelGoal(){
  clearGoal();workshop.lastEvent='';wsToast=goalLabel(r)+'を解除しました。';saveWorkshop();renderWorkshop();
 }
 function activateGoal(r){
- workshop.targetRecipe=isDeliveryGoal(r)?'':r.id;
+ workshop.extraGoal=r.extra?{...r.extra}:null;
+ workshop.targetRecipe=isDeliveryGoal(r)||r.extra?'':r.id;
  workshop.targetContract=isDeliveryGoal(r)?r.id:'';
  workshop.targetContractCount=isDeliveryGoal(r)?r.goalCount:1;
  workshop.targetAuto=true;if(workshop.mode==='process')workshop.mode='question';workshop.lastEvent='';
@@ -1107,7 +1286,7 @@ function planGoal(r){
   }
  }
  for(const n of r.req)expand(n);
- if(!isDeliveryGoal(r)){
+ if(!isDeliveryGoal(r)&&(!r.extra||r.extra.kind==='batch')){
   if(r.facility&&!facilityLevel(r.facility))issues.add(FAC[r.facility].name+' Lv.1 を建築');
   if(craftLevel(r.skill).level<r.needLv)issues.add(SKILL[r.skill].craft+' Lv.'+r.needLv+' が必要');
  }
@@ -1161,13 +1340,15 @@ function moveToGoalMaterial(id){
 function renderGoalPanel(root){
  const r=currentGoal();if(!r)return;
  const plan=planGoal(r),next=goalDestination(plan),action=goalAutoAction(plan);
- const delivery=isDeliveryGoal(r),box=wsBox(root,'🎯 '+goalLabel(r)+'：'+r.name,delivery?'自動進行ONで必要な素材を採取。指定品質も判定します。最後の納品は手動。':'自動進行ONで採取先と加工を自動選択。報酬はタイピングで獲得、装備の製作は手動。');
+ const delivery=isDeliveryGoal(r),box=wsBox(root,'🎯 '+goalLabel(r)+'：'+r.name,r.extra?'採取先・加工を自動選択。採取・加工はタイピングの正解ごと。納品・寄贈・建築・研究は手動。':delivery?'自動進行ONで必要な素材を採取。指定品質も判定します。最後の納品は手動。':'自動進行ONで採取先と加工を自動選択。報酬はタイピングで獲得、装備の製作は手動。');
  if(delivery){
   const counts=[...new Set([1,5,10,20,50,100,r.goalCount])].sort((a,b)=>a-b);
   box.append(wsEl('div','あと '+r.goalCount+'件 ／ 全件納品の報酬：工房券 '+(r.seals*r.goalCount)+'枚','mini'),wsLabel('目標にする残り納品件数',wsSelect(counts.map(n=>[String(n),n+'件']),String(r.goalCount),v=>setContractGoal(r.id,Number(v),true))));
  }
+ if(r.extra&&['mat','proc','bulk','village','treasure','batch'].includes(r.extra.kind)){const g=r.extra,counts=[...new Set([1,3,5,10,20,50,100,500,1000,5000,10000,g.count])].sort((a,b)=>a-b);box.append(wsLabel(g.kind==='bulk'?'残り納品個数':g.kind==='batch'?'残り製作個数':'目標個数',wsSelect(counts.map(n=>[String(n),n+'個']),String(g.count),v=>setExtraGoal(g.kind,g.id,g.q,Number(v),true))))}
+ if(r.extra?.kind==='daily')box.append(wsEl('div',dailyTasks().map(t=>(dailyLeft(t)?'□':'✅')+' '+dailyTaskName(t)+' '+(t.n-dailyLeft(t))+'/'+t.n).join(' ／ '),'mini'));
  box.classList.add('goal-panel');
- const status=plan.materialsReady?(plan.ready?'✅ 材料全部そろった！ '+(delivery?'納品可能！':'製作可能！'):'✅ 材料全部そろった！ 条件を確認してね。'):next?(workshop.targetAuto?'🧭 次の採取先：':'自動進行OFF　おすすめ：')+goalAreaName(next.m):workshop.targetAuto&&action.kind==='process'?'⚒️ 次の正解で '+action.p.name+' を1個加工（残り '+action.left+'個）':plan.raw.length?'🔒 残りの採取素材は入手先が未解放です。解放条件を確認してね。':plan.processing.length?'⚒️ 加工条件や材料を確認してね。':'材料採取以外の条件・素材を確認してね。';
+ const status=plan.materialsReady?(plan.ready?'✅ 材料全部そろった！ '+(r.extra?extraReadyLabel(r):delivery?'納品可能！':'製作可能！'):'✅ 材料全部そろった！ 条件を確認してね。'):next?(workshop.targetAuto?'🧭 次の採取先：':'自動進行OFF　おすすめ：')+goalAreaName(next.m):workshop.targetAuto&&action.kind==='process'?'⚒️ 次の正解で '+action.p.name+' を1個加工（残り '+action.left+'個）':plan.raw.length?'🔒 残りの採取素材は入手先が未解放です。解放条件を確認してね。':plan.processing.length?'⚒️ 加工条件や材料を確認してね。':'材料採取以外の条件・素材を確認してね。';
  box.append(wsEl('div',status,'goal-status'),wsButton('自動進行：'+(workshop.targetAuto?'ON':'OFF'),toggleGoalAuto,false,!workshop.targetAuto),wsButton('目標解除',cancelGoal,false,true));
  box.append(wsNeedList(r.req));
  if(plan.raw.length){
@@ -1192,14 +1373,15 @@ function renderGoalPanel(root){
  if(delivery){
   box.append(wsButton('納品タブへ',()=>{wsTab='deliver';contractArea=r.area;renderWorkshop()},false,true));
   if(hasNeeds(CONTRACT_BY_ID[r.id].req))box.append(wsButton('1件納品',()=>deliverContract(r.id),false));
- }else if(plan.ready)box.append(wsButton('製作タブへ',()=>{wsTab='craft';recipeFilter=r.skill;renderWorkshop()},false,true));
+ }else if(r.extra){if(plan.ready&&extraManual(r.extra.kind))box.append(wsButton(extraReadyLabel(r),()=>performExtraGoal(r.extra),false));}
+ else if(plan.ready)box.append(wsButton('製作タブへ',()=>{wsTab='craft';recipeFilter=r.skill;renderWorkshop()},false,true));
 }
 
 // Expansion menus and searchable reference, driven by the same game data.
 function updateTargetTicker(){
  let parts=[];
  const r=currentGoal();if(r){const plan=planGoal(r),next=goalDestination(plan),action=goalAutoAction(plan);
-  const text=plan.materialsReady?(plan.ready?'材料そろった！ '+(isDeliveryGoal(r)?'納品可能':'製作可能'):'材料そろった！ 条件を確認'):next?goalAreaName(next.m)+' · '+needName(next)+' あと'+next.left+'個':workshop.targetAuto&&action.kind==='process'?'⚒️ '+action.p.name+' 加工 あと'+action.left+'個':plan.raw.length?'🔒 未解放の入手先あり':plan.processing.length?'加工品を作ろう':'その他の条件を確認';
+  const text=plan.materialsReady?(plan.ready?'材料そろった！ '+(r.extra?extraReadyLabel(r):isDeliveryGoal(r)?'納品可能':'製作可能'):'材料そろった！ 条件を確認'):next?goalAreaName(next.m)+' · '+needName(next)+' あと'+next.left+'個':workshop.targetAuto&&action.kind==='process'?'⚒️ '+action.p.name+' 加工 あと'+action.left+'個':plan.raw.length?'🔒 未解放の入手先あり':plan.processing.length?'加工品を作ろう':'その他の条件を確認';
   parts.push('🎯 '+r.name+(isDeliveryGoal(r)?' 残り'+r.goalCount+'件':'')+'：'+text+(workshop.targetAuto?'（自動進行）':''));
  }
  const m=MAT[workshop.targetMat];if(m)parts.push('🔎 '+m.name+' 累計 '+matFound(m.id)+'個／抽選 '+(workshop.areaRolls[m.area]||0)+'回');
@@ -1219,20 +1401,22 @@ function renderGatherControls(root){
  if(m)root.append(wsEl('p',m.name+'：累計 '+matFound(m.id)+'個 ／ '+AREA[m.area].name+' の更新後抽選 '+(workshop.areaRolls[m.area]||0)+'回','hint'));
 }
 function renderFacility(root){
+ renderGoalPanel(root);
  root.append(wsEl('p','集めた素材で街を発展！ 全施設 Lv.20 まで建築可能。自動生産はありません。','hint'));
  const grid=wsEl('div','','exp-grid');for(const f of FACILITIES){const cell=wsEl('div','','exp-cell '+(facilityLevel(f.id)?'done':''));cell.append(wsEl('strong',f.icon),wsEl('div',f.name),wsEl('div','Lv.'+facilityLevel(f.id)));grid.append(cell)}root.append(grid);
  for(const f of FACILITIES){const lv=facilityLevel(f.id),req=facilityNeeds(f),row=wsBox(root,f.icon+' '+f.name+' Lv.'+lv,f.desc);
   if(lv>=20){row.append(wsEl('p','最大レベル達成！','ok'));continue}
-  row.append(wsEl('div','Lv.'+(lv+1)+' に必要な素材','mini'),wsNeedList(req),wsButton(lv?'施設を拡張':'施設を建築',()=>buildFacility(f.id),!hasNeeds(req)),wsButton('Wiki',()=>openWiki(f.name),false,true));
+  row.append(wsEl('div','Lv.'+(lv+1)+' に必要な素材','mini'),wsNeedList(req),wsButton(lv?'施設を拡張':'施設を建築',()=>buildFacility(f.id),!hasNeeds(req)),wsButton('建築目標にする',()=>setExtraGoal('facility',f.id,0,1),false,true),wsButton('Wiki',()=>openWiki(f.name),false,true));
  }
 }
 let procFilter='',gearFilter='',gearOnlyMissing=false,bulkArea='',bulkMat='',wikiCategory='all';
 function renderProcessing(root){
+ renderGoalPanel(root);
  const skillbox=wsBox(root,'加工の熟練度','1個ずつ手動加工、または選んだレシピをタイピングで加工。経験値100ごとにレベルアップ。');
  for(const [id,name,icon] of PROCESS_SKILLS){const l=procLevel(id);skillbox.append(wsEl('div',icon+' '+name+' Lv.'+l.level+'　'+l.within+'/100 XP','mini'),wsProgress(l))}
  root.append(wsLabel('加工技能',wsSelect([['','すべて'],...PROCESS_SKILLS.map(([id,n,i])=>[id,i+' '+n])],procFilter,v=>{procFilter=v;renderWorkshop()})));
  for(const p of PROCESS){if(procFilter&&p.skill!==procFilter)continue;const reason=unmetProcess(p),row=wsBox(root,p.icon+' '+p.name,P_SKILL[p.skill].name+' Lv.'+p.level+' ／ 所持 '+(workshop.processed[p.id]||0)+'個 ／ 累計 '+(workshop.procFound[p.id]||0)+'個');
-  row.append(wsNeedList(p.req),wsButton(reason||'1個手動加工',()=>processOne(p,true),!!reason),wsButton(workshop.mode==='process'&&workshop.processTarget===p.id?'タイピング加工中':'タイピング加工に設定',()=>{workshop.mode='process';workshop.processTarget=p.id;const paused=workshop.targetAuto;workshop.targetAuto=false;wsToast='加工するもの：'+p.name+(paused?'（目標の自動進行OFF）':'');saveWorkshop();renderWorkshop()},workshop.mode==='process'&&workshop.processTarget===p.id,true),wsButton('Wiki',()=>openWiki(p.name),false,true));
+  row.append(wsEl('div','加工品熟練 '+processMastery(p)+'/5 ／ XP '+relativeText(processMastery(p)*5),'mini'),wsNeedList(p.req),wsButton('加工品を目標',()=>setExtraGoal('proc',p.id,0,10),false,true),wsButton(reason||'1個手動加工',()=>processOne(p,true),!!reason),wsButton(workshop.mode==='process'&&workshop.processTarget===p.id?'タイピング加工中':'タイピング加工に設定',()=>{workshop.mode='process';workshop.processTarget=p.id;const paused=workshop.targetAuto;workshop.targetAuto=false;wsToast='加工するもの：'+p.name+(paused?'（目標の自動進行OFF）':'');saveWorkshop();renderWorkshop()},workshop.mode==='process'&&workshop.processTarget===p.id,true),wsButton('Wiki',()=>openWiki(p.name),false,true));
  }
  root.append(wsButton('採取モードに戻す',()=>{workshop.mode='question';workshop.lastEvent='';wsToast=appendGoalMove('採取モードに戻した！');saveWorkshop();renderWorkshop()}));
 }
@@ -1267,13 +1451,14 @@ function renderGearBook(root){
  }
 }
 function renderBulk(root){
+ renderGoalPanel(root);
  root.append(wsEl('p','通常品質の素材を1個ずつ納品。依頼納品で渡した素材も累計に加算されます。100・1,000・10,000・100,000・1,000,000個で称号。単品納品は節目に工房券を獲得。','hint'));
  root.append(wsLabel('エリア',wsSelect(areaOptions(),bulkArea,v=>{bulkArea=v;bulkMat='';renderWorkshop()})));
  const mats=MATERIALS.filter(m=>(!AREA[m.area].hidden||workshop.hidden[m.area])&&(!bulkArea||m.area===bulkArea));root.append(wsLabel('素材',wsSelect([['','すべて'],...mats.map(m=>[m.id,m.icon+' '+m.name])],bulkMat,v=>{bulkMat=v;renderWorkshop()})));
  for(const m of mats){if(bulkMat&&m.id!==bulkMat)continue;const n=workshop.deliveredMat[m.id]||0,hit=MILESTONES.filter(t=>n>=t).length,next=MILESTONES[hit];const row=wsBox(root,m.icon+' '+m.name,'累計 '+n.toLocaleString()+'個 ／ 通常品質の在庫 '+ownedMat(m.id,0)+'個');
   if(hit)row.append(wsEl('div','🏆 '+m.name+'の'+TITLES[hit-1],'ok'));
   if(next){row.append(wsEl('div','次の称号 '+TITLES[hit]+'：'+n.toLocaleString()+' / '+next.toLocaleString(),'mini'),wsProgress({within:n,need:next}))}
-  row.append(wsButton('1個納品',()=>bulkDeliver(m.id),!ownedMat(m.id,0)));
+  row.append(wsButton('1個納品',()=>bulkDeliver(m.id),!ownedMat(m.id,0)),wsButton('大量納品目標',()=>setExtraGoal('bulk',m.id,0,10),false,true));
  }
 }
 function renderHarvestStats(root){
@@ -1304,6 +1489,7 @@ function renderWiki(){
  let count=0;
  const row=(category,heading,lines)=>{if(wikiCategory!=='all'&&wikiCategory!==category)return;if(q&&![heading,...lines].join(' ').toLowerCase().includes(q))return;count++;wikiDetails(root,heading,lines)};
  row('guide','🔰 はじめに', ['採取：小説1問の正解で1回、または50文字ごとに1回。時間制限・スタミナなし。','1文字につき選んだ採取技能に1 XP。採取Lv.8・ランク1以上の道具を一度製作で第2エリア、Lv.20・ランク2以上の道具を一度製作で第3エリア。装備は不要。','タイピング加工：選択したレシピを1問につき1個加工。通常素材が不足した場合、1回採取に切り替わる。','素材の品質：通常品質・高品質・最高品質は別々に扱い、以前の品質不問は通常品質のみ。製作・加工・施設建築・納品では指定品質でなければ使えません。','博物館：3品質を個別に寄贈。装備図鑑：製作・強化履歴を+0〜+15まで保存。','装備強化：同種・同強化値の装備3個を使用。失敗時1個消費。装備図鑑の最高強化値は消費しても永続。','装備パッシブ：各技能の道具・お守りごとに、最強装備の旧効果の90%を適用。ほかの種類は合計で残り10%以内を少しずつ追加するため、旧最大効果を超えません。同種類は最高強化値のみ。着脱不要。','製作目標：自動進行ONで不足素材（加工の原料を含む）の入手先へ移動し、採取可能な原料がそろうと1問ごとに必要な加工品を自動加工。通常品質のみを消費。未解放の場所には移動しません。装備製作は手動。手動で採取場所または加工モードを選ぶと自動進行OFF。依頼納品も目標に設定でき、必要な品質・個数を自動判定。目標件数は1・5・10・20・50・100件から設定（納品は1件ずつ手動）。装備製作と納品は同時に1つの目標のみ。','ペット：発見した全ペットが対応技能に微量のパッシブ効果を発揮（旧同行効果の5%）。1匹を育成対象に選択可能。同行自体に追加効果なし。','セーブは端末内。既存の本棚・進捗・工房を含むバックアップを定期的に保存。']);
+ row('guide','🌱 ちりつも・目標・スタンプ',['博物館3品質・素材熟練・エリア熟練・称号・強化熟練・加工品熟練・読破・素材研究・村づくりの効果はすべて微量・上限あり。採取・加工の手数は減りません。','素材と加工品の在庫目標、複数個の製作目標、施設建築・博物館寄贈・大量納品・村への提供・素材研究・デイリーを目標設定可能。通常品質のみ指定のない素材に使用。','毎日、通常品質の素材2種類と加工品1種類の新規獲得を記録。全達成でスタンプ1つ。前日の未達成は翌日リセット、獲得済みスタンプは永久。パッシブ効果なし。']);
  row('guide','❔ 秘境', ['各技能の通常エリアで採取ごとに0.05%（1/2,000）でその技能の秘境を発見。','発見後は永久に選択可能。未発見の地名・素材・ペットはWikiでも隠しています。']);
  for(const a of AREAS){if(a.hidden&&!workshop.hidden[a.id])continue;row('area',a.icon+' '+a.name,[SKILL[a.skill].name+' ／ '+(a.hidden?'発見済みの秘境':a.tier===0?'最初から入場可能':a.tier===1?'採取 Lv.8 ＋ ランク1以上の道具を一度製作':'採取 Lv.20 ＋ ランク2以上の道具を一度製作'),...a.materials.map(m=>m.icon+' '+m.name+'：'+percent(actualOdds(m))+(m.research?'（研究所Lv.1で0.1%）':'')), '抽選回数（更新後）：'+(workshop.areaRolls[a.id]||0),'ペット遭遇：'+percent(PETS.find(p=>p.area===a.id).odds)])}
  for(const m of MATERIALS){const a=AREA[m.area];if(a.hidden&&!workshop.hidden[a.id])continue;const uses=RECIPE.filter(r=>recipeVisible(r)&&r.req.some(n=>n.kind==='mat'&&n.id===m.id)).map(r=>r.name),process=PROCESS.filter(p=>p.req.some(n=>n.kind==='mat'&&n.id===m.id)).map(p=>p.name),fac=FACILITIES.filter(f=>f.req.some(n=>n.id===m.id)).map(f=>f.name);row('material',m.icon+' '+m.name,['入手：'+a.name+' ／ '+percent(actualOdds(m))+(m.research?'（研究所Lv.1で解放）':''),'在庫：'+ownedMat(m.id)+'個 ／ 累計 '+matFound(m.id)+'個','品質：'+QN.map((q,i)=>q+' '+ownedMat(m.id,i)+'個').join('、'),'製作：'+(uses.join('、')||'なし'),'加工：'+(process.join('、')||'なし'),'施設：'+(fac.join('、')||'なし'),'博物館・大量納品対応'])}
@@ -1317,7 +1503,7 @@ function renderWiki(){
  if(!count)root.append(wsEl('p','該当する情報がありません。','hint'));
 }
 
-const WS_TABS=[['gather','採取'],['warehouse','倉庫'],['process','加工'],['craft','製作'],['equip','装備'],['facility','施設'],['pets','ペット'],['deliver','依頼納品'],['bulk','大量納品'],['museum','博物館'],['gearbook','装備図鑑'],['stats','採取記録']];
+const WS_TABS=[['gather','採取'],['warehouse','倉庫'],['process','加工'],['craft','製作'],['equip','装備'],['facility','施設'],['pets','ペット'],['deliver','依頼納品'],['bulk','大量納品'],['museum','博物館'],['gearbook','装備図鑑'],['stats','採取記録'],['growth','ちりつも'],['daily','デイリー'],['village','村づくり'],['research','素材研究']];
 for(const [id,label] of WS_TABS){const b=wsButton(label,()=>{wsTab=id;wsToast='';renderWorkshop()});b.dataset.tab=id;$('wsTabs').append(b)}
 expReady=true;ensureArea();wsToast=appendGoalMove(wsToast);saveWorkshop();renderWorkshop();renderRewards();
 
