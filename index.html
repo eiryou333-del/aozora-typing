@@ -96,7 +96,27 @@
 #backToTop:active{background:#823b60}
 #backToTop:focus-visible{outline:3px solid #793d74;outline-offset:3px}
 @media(max-width:700px){main{padding-bottom:60px}}
-</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換あり・時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 2.8</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
+/* Compact typing progress; expandable records are hidden while the keyboard is open. */
+#typingGoalMeter{display:flex;align-items:center;gap:7px;min-width:0;flex:0 0 auto;color:#82425f;font-size:11px;line-height:1.25}
+#typingGoalMeter[hidden],#typingGoalDetails[hidden]{display:none!important}
+#typingGoalProgress{min-width:35px;flex:1;height:5px;margin:0;accent-color:#69a879}
+#typingGoalCount{white-space:nowrap;flex:0 0 auto}
+#typingGoalMeter.done{color:#27794c}
+#typingCompactStats{display:flex;align-items:center;gap:7px;min-width:0;color:#77616e;font-size:11px;line-height:1.3;flex:0 0 auto}
+#typingCompactStats>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#typingDailyTicker{flex:1 1 55%;color:#82425f}
+#typingSessionTicker{flex:1 1 45%;text-align:right}
+#typingCard.typing-focused #typingGoalMeter{font-size:10px;min-height:9px}
+#typingCard.typing-focused #typingCompactStats{font-size:10px}
+#typingCard.typing-focused #typingGoalProgress{height:4px}
+#typingCard.typing-focused #typingHudDetails{display:none}
+#typingCard.typing-focused.typing-tight{gap:3px;padding:5px 9px} #typingCard.typing-focused.typing-tight #answer{height:clamp(38px,calc(var(--typing-height,270px)*.20),68px)} #typingCard.typing-focused.typing-tight #typingActions button{padding:4px 8px}
+#typingHudDetails details{padding:8px 0;border-top:1px solid #f0dfe6;margin:5px 0}
+#typingHudDetails summary{cursor:pointer;font-weight:600;font-size:13px;color:#82425f}
+.typing-hud-row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid #f0dfe6;font-size:13px}
+.typing-hud-row strong{white-space:nowrap;color:#27794c}
+.typing-rare-row{padding:7px 0;border-bottom:1px solid #f0dfe6;font-size:13px;overflow-wrap:anywhere}
+</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換あり・時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 2.9</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
 <div class="scribe-level"><strong id="scribeLevel">Lv. 1</strong><span class="scribe-title" id="scribeTitle">見習いの写本職人</span></div>
 <progress id="scribeXpBar" value="0" max="250" aria-label="次のレベルまでの経験値"></progress>
 <div class="scribe-summary"><span id="scribeXp"></span><span id="scribeRemaining"></span></div>
@@ -127,7 +147,12 @@
 <button id="narouAdd">この話を本棚に追加</button>
 <p id="narouMessage" role="status" class="hint"></p>
 </section>
-<section class="panel" id="setup"><h2>🐈 最初に小説を読み込もう</h2><p>青空文庫の公式ZIPファイルを一度ダウンロードして、ここから選んでね。ZIPのまま読み込めます。</p><p><a class="btn" href="https://www.aozora.gr.jp/cards/000148/files/789_ruby_5639.zip" target="_blank" rel="noopener">① 公式の小説ZIPを保存</a></p><label for="file">② 保存したZIPを選択（TXTでもOK）</label><input type="file" id="file" accept=".zip,.txt,text/plain,application/zip"><p id="importStatus" role="status"></p><small>本文はこのiPhoneのブラウザ内に保存します。外部へ送信しません。青空文庫のルビ・編集注記・底本情報は入力対象から除外します。</small></section><section id="app"><section class="panel"><h2 id="bookHeading">📖 吾輩は猫である</h2><div id="stats"></div><progress id="bar" max="100" value="0"></progress><p class="muted" id="chapter"></p></section><div id="typingDock"><section class="panel" id="typingCard"><p class="muted">緑色は入力済み。漢字変換を確定してから判定するよ。</p><div class="extra"><details><summary>⚙️ 入力設定</summary><label><input type="checkbox" id="autoNext"> 正解したら自動で次へ</label><label><input type="checkbox" id="strictMatch"> 句読点・空白・全角半角も厳密に照合</label><label><input type="checkbox" id="spoiler"> 次の表示範囲を隠す</label><label>お手本の表示範囲<select id="windowSize"><option value="0">従来どおり（1問全部）</option><option value="25">短め（約25文字ずつ）</option><option value="55">中くらい（約55文字ずつ）</option></select></label><p class="hint">短い表示でも入力欄は1問分を保持します。既存の問題区切りは変更しません。</p></details><div id="episodeNow" class="mini"></div><div id="episodeProgress" class="mini"></div><div id="typingLinks"></div></div><div id="scribeTicker" role="status" aria-live="polite"></div><div id="gatherTicker" role="status" aria-live="polite"></div><div id="targetTicker"></div><div id="passage"></div><div class="extra"><button class="secondary" id="favoriteAdd">♡ この文章を保存</button><button class="secondary" id="readingOpen">入力済みを読み返す</button><button class="secondary" id="quickNextEpisode">次の話を登録</button></div><label for="answer">✍️ この文章を入力</label><textarea id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここにフリック入力してね"></textarea><p id="feedback" role="status"></p><div id="typingActions"><button id="next" style="display:none">次の文章へ →</button><button class="secondary" id="skip">入力欄を消す</button><button class="secondary" id="typingClose" type="button">キーボードを閉じる</button></div></section></div><section class="panel"><h2>📊 タイピング記録</h2><div class="stat-grid" id="records"></div><p class="hint">確定した文字数を集計します。連続日数は確定した日だけ数えます。</p></section><section class="panel"><h2>💾 保存とバックアップ</h2><p class="muted">入力内容と進捗は自動保存。念のためバックアップをファイルに保存できるよ。</p><button id="backup">本棚・全作品の進捗をバックアップ</button><label for="restore">バックアップから復元（現在の保存内容を上書き）</label><input type="file" id="restore" accept=".json,application/json"><p><button class="secondary" id="change">本文を読み込み直す</button></p></section></section><section class="panel extra" id="readingPanel" hidden><h2>📖 読み返す</h2><label>話を選ぶ<select id="readingSelect"></select></label><div id="readingText" class="readtext"></div><button class="secondary" id="readingClose">タイピングに戻る</button></section><footer>本文出典：<a href="https://www.aozora.gr.jp/cards/000148/card789.html">青空文庫『吾輩は猫である』</a>（入力・校正協力者は図書カード参照）。保存データはSafariのサイトデータを消すと失われる場合があります。</footer></main><button id="backToTop" type="button" aria-label="ページの一番上へ戻る" hidden>↑ 上へ</button><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
+<section class="panel" id="setup"><h2>🐈 最初に小説を読み込もう</h2><p>青空文庫の公式ZIPファイルを一度ダウンロードして、ここから選んでね。ZIPのまま読み込めます。</p><p><a class="btn" href="https://www.aozora.gr.jp/cards/000148/files/789_ruby_5639.zip" target="_blank" rel="noopener">① 公式の小説ZIPを保存</a></p><label for="file">② 保存したZIPを選択（TXTでもOK）</label><input type="file" id="file" accept=".zip,.txt,text/plain,application/zip"><p id="importStatus" role="status"></p><small>本文はこのiPhoneのブラウザ内に保存します。外部へ送信しません。青空文庫のルビ・編集注記・底本情報は入力対象から除外します。</small></section><section id="app"><section class="panel"><h2 id="bookHeading">📖 吾輩は猫である</h2><div id="stats"></div><progress id="bar" max="100" value="0"></progress><p class="muted" id="chapter"></p></section><div id="typingDock"><section class="panel" id="typingCard"><p class="muted">緑色は入力済み。漢字変換を確定してから判定するよ。</p><div class="extra"><details><summary>⚙️ 入力設定</summary><label><input type="checkbox" id="autoNext"> 正解したら自動で次へ</label><label><input type="checkbox" id="strictMatch"> 句読点・空白・全角半角も厳密に照合</label><label><input type="checkbox" id="spoiler"> 次の表示範囲を隠す</label><label><input type="checkbox" id="goalSound"> 目標の材料がそろった時に効果音（初期OFF）</label><label>お手本の表示範囲<select id="windowSize"><option value="0">従来どおり（1問全部）</option><option value="25">短め（約25文字ずつ）</option><option value="55">中くらい（約55文字ずつ）</option></select></label><p class="hint">短い表示でも入力欄は1問分を保持します。既存の問題区切りは変更しません。</p></details><div id="episodeNow" class="mini"></div><div id="episodeProgress" class="mini"></div><div id="typingLinks"></div></div><div id="scribeTicker" role="status" aria-live="polite"></div><div id="gatherTicker" role="status" aria-live="polite"></div><div id="targetTicker"></div><div id="typingGoalMeter" hidden><progress id="typingGoalProgress" max="1" value="0" aria-label="目標の進捗"></progress><span id="typingGoalCount"></span></div><div id="typingCompactStats"><span id="typingDailyTicker"></span><span id="typingSessionTicker"></span></div><div id="passage"></div><div class="extra"><button class="secondary" id="favoriteAdd">♡ この文章を保存</button><button class="secondary" id="readingOpen">入力済みを読み返す</button><button class="secondary" id="quickNextEpisode">次の話を登録</button></div><label for="answer">✍️ この文章を入力</label><textarea id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここにフリック入力してね"></textarea><p id="feedback" role="status"></p><div id="typingActions"><button id="next" style="display:none">次の文章へ →</button><button class="secondary" id="skip">入力欄を消す</button><button class="secondary" id="typingClose" type="button">キーボードを閉じる</button></div><div id="typingHudDetails" class="extra">
+<details id="typingGoalDetails" hidden><summary>🎯 目標の必要数を確認</summary><div id="typingGoalRows"></div></details>
+<details id="typingDailyDetails"><summary>🌸 今日のデイリー進捗</summary><div id="typingDailyRows"></div></details>
+<details id="typingSessionDetails"><summary id="typingSessionTitle">📊 今回のタイピング</summary><div id="typingSessionRows"></div><button class="secondary" type="button" id="typingSessionReset">今回の集計だけリセット</button></details>
+<details id="typingRareDetails"><summary id="typingRareTitle">✨ レアドロップ履歴</summary><div id="typingRareRows"></div></details>
+</div></section></div><section class="panel"><h2>📊 タイピング記録</h2><div class="stat-grid" id="records"></div><p class="hint">確定した文字数を集計します。連続日数は確定した日だけ数えます。</p></section><section class="panel"><h2>💾 保存とバックアップ</h2><p class="muted">入力内容と進捗は自動保存。念のためバックアップをファイルに保存できるよ。</p><button id="backup">本棚・全作品の進捗をバックアップ</button><label for="restore">バックアップから復元（現在の保存内容を上書き）</label><input type="file" id="restore" accept=".json,application/json"><p><button class="secondary" id="change">本文を読み込み直す</button></p></section></section><section class="panel extra" id="readingPanel" hidden><h2>📖 読み返す</h2><label>話を選ぶ<select id="readingSelect"></select></label><div id="readingText" class="readtext"></div><button class="secondary" id="readingClose">タイピングに戻る</button></section><footer>本文出典：<a href="https://www.aozora.gr.jp/cards/000148/card789.html">青空文庫『吾輩は猫である』</a>（入力・校正協力者は図書カード参照）。保存データはSafariのサイトデータを消すと失われる場合があります。</footer></main><button id="backToTop" type="button" aria-label="ページの一番上へ戻る" hidden>↑ 上へ</button><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), DB='aozora-neko-v1', KEY='progress-neko-v2';let book='',chunks=[],state={index:0,draft:''},composing=false,activeId='789';const LIBKEY='aozora-library-v1',REC='aozora-typing-records-v1';let catalogue=[];let editingEpisode=-1;
 function getCat(){try{return JSON.parse(localStorage.getItem(LIBKEY)||'null')||[{id:'789',title:'吾輩は猫である',author:'夏目漱石'}]}catch{return [{id:'789',title:'吾輩は猫である',author:'夏目漱石'}]}}
@@ -315,11 +340,11 @@ $('restore').addEventListener('change',async e=>{try{let f=e.target.files[0];if(
 $('change').addEventListener('click',()=>{$('setup').style.display='block';$('setup').scrollIntoView()});
 // Additive metadata; legacy database, chunk splitting and progress keys are unchanged.
 const EXTRA='literary-narou-extras-v1';let extra={};try{extra=JSON.parse(localStorage.getItem(EXTRA)||'{}')||{}}catch{}
-let settings={auto:true,strict:false,spoiler:false,window:0,...extra.settings},seconds=Number(extra.seconds)||0,completedEpisodes=extra.completedEpisodes||{},completedWorks=extra.completedWorks||{},advanceTimer=null,lastTouch=0,metaLoaded=null,readingId=null,dashToken=0;
+let settings={auto:true,strict:false,spoiler:false,window:0,goalSound:false,...extra.settings},seconds=Number(extra.seconds)||0,completedEpisodes=extra.completedEpisodes||{},completedWorks=extra.completedWorks||{},advanceTimer=null,lastTouch=0,metaLoaded=null,readingId=null,dashToken=0;
 function saveExtras(){try{localStorage.setItem(EXTRA,JSON.stringify({settings,seconds,completedEpisodes,completedWorks}))}catch{}}
-function restoreExtras(x){if(!x){settings={auto:true,strict:false,spoiler:false,window:0};seconds=0;completedEpisodes={};completedWorks={};saveExtras();applySettings();return}settings={auto:true,strict:false,spoiler:false,window:0,...x.settings};seconds=Number(x.seconds)||0;completedEpisodes=x.completedEpisodes||{};completedWorks=x.completedWorks||{};saveExtras();applySettings()}
-function applySettings(){$('autoNext').checked=!!settings.auto;$('strictMatch').checked=!!settings.strict;$('spoiler').checked=!!settings.spoiler;$('windowSize').value=String(settings.window||0)}
-applySettings();for(const id of ['autoNext','strictMatch','spoiler','windowSize'])$(id).addEventListener('change',()=>{settings={auto:$('autoNext').checked,strict:$('strictMatch').checked,spoiler:$('spoiler').checked,window:Number($('windowSize').value)};saveExtras();updateFeedback(false)})
+function restoreExtras(x){if(!x){settings={auto:true,strict:false,spoiler:false,window:0,goalSound:false};seconds=0;completedEpisodes={};completedWorks={};saveExtras();applySettings();return}settings={auto:true,strict:false,spoiler:false,window:0,goalSound:false,...x.settings};seconds=Number(x.seconds)||0;completedEpisodes=x.completedEpisodes||{};completedWorks=x.completedWorks||{};saveExtras();applySettings()}
+function applySettings(){$('autoNext').checked=!!settings.auto;$('strictMatch').checked=!!settings.strict;$('spoiler').checked=!!settings.spoiler;$('windowSize').value=String(settings.window||0);$('goalSound').checked=!!settings.goalSound}
+applySettings();for(const id of ['autoNext','strictMatch','spoiler','windowSize','goalSound'])$(id).addEventListener('change',()=>{settings={auto:$('autoNext').checked,strict:$('strictMatch').checked,spoiler:$('spoiler').checked,window:Number($('windowSize').value),goalSound:$('goalSound').checked};if(id==='goalSound'&&settings.goalSound)primeGoalAudio();saveExtras();updateFeedback(false)})
 function cancelAdvance(){clearTimeout(advanceTimer);advanceTimer=null}
 function touchTyping(){const now=Date.now();if(lastTouch&&now-lastTouch<60000)seconds+=(now-lastTouch)/1000;lastTouch=now;saveExtras()}
 window.addEventListener('blur',()=>{lastTouch=0});document.addEventListener('visibilitychange',()=>{if(document.hidden)lastTouch=0});
@@ -352,7 +377,7 @@ const typingCard=$('typingCard'),typingDock=$('typingDock'),typingAnswer=$('answ
 let typingFocused=false,typingBlurTimer=0,typingFrame=0,keyboardWasOpen=false,normalViewportHeight=0;
 function isTouchTyping(){return matchMedia('(pointer: coarse)').matches||matchMedia('(max-width: 700px)').matches}
 function keepModelVisible(){if(!typingFocused)return;const model=$('passage'),marker=$('typingCursor');if(!marker)return;const m=marker.getBoundingClientRect(),r=model.getBoundingClientRect();if(m.top<r.top+2||m.bottom>r.bottom-4){model.scrollTop+=m.top-r.top-4}}
-function syncTypingViewport(){if(!typingFocused)return;const v=window.visualViewport,h=v?v.height:window.innerHeight,w=v?v.width:window.innerWidth;const top=v?v.offsetTop:0,left=v?v.offsetLeft:0;typingCard.style.setProperty('--typing-top',top+'px');typingCard.style.setProperty('--typing-left',left+'px');typingCard.style.setProperty('--typing-width',w+'px');typingCard.style.setProperty('--typing-height',Math.max(1,h-2)+'px');if(h<normalViewportHeight-90)keyboardWasOpen=true;else if(keyboardWasOpen&&h>=normalViewportHeight-40){closeTypingView();return}keepModelVisible()}
+function syncTypingViewport(){if(!typingFocused)return;const v=window.visualViewport,h=v?v.height:window.innerHeight,w=v?v.width:window.innerWidth;const top=v?v.offsetTop:0,left=v?v.offsetLeft:0;typingCard.style.setProperty('--typing-top',top+'px');typingCard.style.setProperty('--typing-left',left+'px');typingCard.style.setProperty('--typing-width',w+'px');typingCard.style.setProperty('--typing-height',Math.max(1,h-2)+'px');typingCard.classList.toggle('typing-tight',h<360);if(h<normalViewportHeight-90)keyboardWasOpen=true;else if(keyboardWasOpen&&h>=normalViewportHeight-40){closeTypingView();return}keepModelVisible()}
 function queueTypingViewport(){if(!typingFocused)return;cancelAnimationFrame(typingFrame);typingFrame=requestAnimationFrame(syncTypingViewport)}
 function openTypingView(){clearTimeout(typingBlurTimer);if(!isTouchTyping())return;if(!typingFocused){normalViewportHeight=Math.max(window.innerHeight,window.visualViewport?.height||0);keyboardWasOpen=false;typingDock.style.minHeight=typingCard.getBoundingClientRect().height+'px';typingFocused=true;typingCard.classList.add('typing-focused');$('passage').scrollTop=0;updateBackToTop()}syncTypingViewport();queueTypingViewport()}
 function closeTypingView(){clearTimeout(typingBlurTimer);if(!typingFocused)return;typingFocused=false;cancelAnimationFrame(typingFrame);typingCard.classList.remove('typing-focused');typingDock.style.minHeight='';updateBackToTop();if(document.activeElement===typingAnswer)typingAnswer.blur();$('passage').scrollTop=0;requestAnimationFrame(()=>{if(!typingFocused&&$('app').style.display!=='none')typingCard.scrollIntoView({block:'nearest',behavior:'instant'})})}
@@ -446,7 +471,7 @@ function earnRewards(chars){
    const old=rewardState.items[t.id],fresh=!old;
    rewardState.items[t.id]={count:Math.min(Number.MAX_SAFE_INTEGER,(old?.count||0)+1),found:Math.min(Number.MAX_SAFE_INTEGER,(old?.found||old?.count||0)+1),first:old?.first||at};
    rewardState.history.unshift({id:t.id,at,fresh});
-   won.push({t,fresh});
+   won.push({t,fresh});if(expReady)recordTypingTreasure(t,fresh,at);
  }
  rewardState.history=rewardState.history.slice(0,30);
  saveRewards();renderRewards();
@@ -774,7 +799,7 @@ function sanitizeGrowth(x){
  const remainder={};for(const k of [...SKILL_KEYS.map(i=>'skills:'+i),...Object.keys(P_SKILL).map(i=>'procXp:'+i)])remainder[k]=Math.min(9999,wsInt(x.xpRemainder?.[k]));
  const research=wsMapCounts(x.materialResearch,MATERIALS.filter(m=>m.index>=3&&!m.research).map(m=>m.id));for(const k in research)research[k]=Math.min(10,research[k]);
  const extraGoal=sanitizeExtraGoal(x.extraGoal);
- return {extraGoal,daily,stamps,xpRemainder:remainder,materialResearch:research,strengthAttempts:wsInt(x.strengthAttempts),village:{points:wsInt(x.village?.points),given:wsMapCounts(x.village?.given,Object.keys(VILLAGE_GOODS))}};
+ return {extraGoal,daily,stamps,rareHistory:cleanRareHistory(Array.isArray(x.rareHistory)?x.rareHistory:(rewardState.history||[]).filter(h=>TREASURES.some(t=>t.id===h.id&&t.rarity!=='普通')).map(h=>({...h,kind:'treasure'}))),xpRemainder:remainder,materialResearch:research,strengthAttempts:wsInt(x.strengthAttempts),village:{points:wsInt(x.village?.points),given:wsMapCounts(x.village?.given,Object.keys(VILLAGE_GOODS))}};
 }
 // Daily tasks rotate over always-accessible starting-area materials and level 1 processing.
 function ensureDaily(){
@@ -896,6 +921,135 @@ function renderRareResearch(root){
  for(const m of MATERIALS)if(m.index>=3&&!m.research&&(!AREA[m.area].hidden||workshop.hidden[m.area])){const level=researchLevel(m),have=ownedMat(m.id,0),row=wsBox(root,m.icon+' '+m.name+' 研究 Lv.'+level+'/10','通常品質 '+have+'個 ／ 研究効果 '+relativeText(level*10)+' ／ 現在の抽選 '+percent(actualOdds(m)));row.append(wsButton('1個研究',()=>researchMaterial(m.id),level>=10||!have),wsButton('研究目標にする',()=>setExtraGoal('research',m.id,0,1),level>=10,true))}
 }
 
+// Typing HUD: presentation and records only, never modifies loot chances.
+const TYPING_HISTORY_LIMIT=200;
+function cleanRareHistory(rows){
+ if(!Array.isArray(rows))return [];
+ const out=[];
+ for(const h of rows){
+  if(!h||typeof h.at!=='string'||!Number.isFinite(Date.parse(h.at)))continue;
+  let ok=false;
+  if(h.kind==='material')ok=!!MAT[h.id]&&MAT[h.id].index>=3&&Number.isInteger(h.q)&&h.q>=0&&h.q<=2;
+  if(h.kind==='treasure')ok=TREASURES.some(t=>t.id===h.id&&t.rarity!=='普通');
+  if(h.kind==='pet')ok=!!PET[h.id];
+  if(h.kind==='secret')ok=!!AREA[h.id]?.hidden;
+  if(ok)out.push({kind:h.kind,id:h.id,at:h.at,...(h.kind==='material'?{q:h.q}:{}),fresh:!!h.fresh});
+  if(out.length>=TYPING_HISTORY_LIMIT)break;
+ }
+ return out;
+}
+function newTypingSession(){return {start:new Date().toISOString(),chars:0,questions:0,harvests:0,processed:0,treasureCount:0,rareCount:0,materials:{},products:{},treasures:{}}}
+let typingSession=newTypingSession(),previousTypingGoal=null,goalAudio=null;
+function recordTypingMaterial(m,q,fresh){
+ const k=matKey(m.id,q);typingSession.harvests=clampSum(typingSession.harvests,1);typingSession.materials[k]=clampSum(typingSession.materials[k],1);
+ if(m.index>=3)recordRareTyping('material',m.id,fresh,q);
+}
+function recordTypingProduct(p){typingSession.processed=clampSum(typingSession.processed,1);typingSession.products[p.id]=clampSum(typingSession.products[p.id],1)}
+function recordTypingTreasure(t,fresh,at){
+ typingSession.treasureCount=clampSum(typingSession.treasureCount,1);typingSession.treasures[t.id]=clampSum(typingSession.treasures[t.id],1);
+ if(t.rarity!=='普通')recordRareTyping('treasure',t.id,fresh,undefined,at)
+}
+function recordRareTyping(kind,id,fresh,q,at=new Date().toISOString()){
+ if(!expReady)return;
+ workshop.rareHistory.unshift({kind,id,at,fresh:!!fresh,...(kind==='material'?{q}:{})});
+ if(workshop.rareHistory.length>TYPING_HISTORY_LIMIT)workshop.rareHistory.length=TYPING_HISTORY_LIMIT;
+ typingSession.rareCount=clampSum(typingSession.rareCount,1);
+}
+function rareHistoryDescription(h){
+ switch(h.kind){
+ case 'material':{const m=MAT[h.id];return m.icon+' '+m.name+' ['+QN[h.q]+']'+(h.fresh?' · 初発見':'')+' ／ '+AREA[m.area].name}
+ case 'treasure':{const t=TREASURES.find(x=>x.id===h.id);return t.icon+' '+t.name+'（宝物・'+t.rarity+'）'+(h.fresh?' · 初発見':'')}
+ case 'pet':{const p=PET[h.id];return p.icon+' '+p.name+(h.fresh?'（新ペット）':'（再発見）')}
+ case 'secret':return '🗺️ '+AREA[h.id].name+' を初解放';
+ }
+ return '';
+}
+function typingGoalKey(r){
+ if(!r)return '';
+ if(r.extra){const g=r.extra;return 'extra:'+g.kind+':'+g.id+':'+g.q+':'+(g.date||'')}
+ return (isDeliveryGoal(r)?'contract:':'recipe:')+r.id;
+}
+function typingGoalRows(r){
+ if(!r)return [];
+ if(r.extra?.kind==='daily'){
+  const g=r.extra;return dailyTasks().filter(t=>g.id==='all'||g.id===t.key).map(t=>({name:dailyTaskName(t),have:t.n-dailyLeft(t),need:t.n}));
+ }
+ const req=new Map();
+ for(const n of r.req){const k=n.kind+':'+(n.id||'')+':'+(n.kind==='mat'?(n.q??0):'');const old=req.get(k);req.set(k,{...n,n:n.n+(old?.n||0)})}
+ return [...req.values()].map(n=>({name:needName(n),have:needHave(n),need:n.n}));
+}
+function typingGoalState(r=currentGoal()){
+ if(!r)return null;
+ const rows=typingGoalRows(r),need=rows.reduce((sum,x)=>sum+x.need,0),have=rows.reduce((sum,x)=>sum+Math.min(x.have,x.need),0);
+ const plan=planGoal(r);return {key:typingGoalKey(r),rows,need,have,ready:plan.materialsReady,auto:workshop.targetAuto}
+}
+function primeGoalAudio(){
+ if(!settings.goalSound)return;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  if(!goalAudio||goalAudio.state==='closed')goalAudio=new C();
+  if(goalAudio.state==='suspended')goalAudio.resume().catch(()=>{});
+ }catch{}
+}
+function playGoalChime(){
+ if(!settings.goalSound)return;
+ try{
+  primeGoalAudio();
+  if(!goalAudio||goalAudio.state!=='running')return;
+  const at=goalAudio.currentTime;
+  [659.25,880].forEach((f,i)=>{
+   const o=goalAudio.createOscillator(),g=goalAudio.createGain(),start=at+i*.12;
+   o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.045,start+.018);g.gain.exponentialRampToValueAtTime(.0001,start+.19);
+   o.connect(g);g.connect(goalAudio.destination);o.start(start);o.stop(start+.21);
+  });
+ }catch{}
+}
+function updateTypingHUD(fromAction=false){
+ const r=currentGoal(),g=typingGoalState(r),meter=$('typingGoalMeter'),goalDetail=$('typingGoalDetails');
+ // Compare only real actions, not opening a tab, setting a target, or loading a backup.
+ if(fromAction&&previousTypingGoal&&!previousTypingGoal.ready&&g?.key===previousTypingGoal.key&&g.ready)playGoalChime();
+ previousTypingGoal=g?{key:g.key,ready:g.ready}:null;
+ meter.hidden=!g;goalDetail.hidden=!g;
+ if(g){
+  const n=g.need||1,v=g.need?g.have:1,p=$('typingGoalProgress');
+  p.max=n;p.value=v;p.setAttribute('aria-label','目標の必要数 '+g.have+'/'+g.need);
+  $('typingGoalCount').textContent=g.ready?'✅ 材料そろった':'必要数 '+g.have.toLocaleString()+'/'+g.need.toLocaleString();
+  $('typingGoalCount').title=g.ready?'必要な素材がそろいました。納品・建築などは手動です。':'目標の必要数量（加工前の原料は含まず）';
+  $('typingGoalMeter').classList.toggle('done',g.ready);
+  const list=$('typingGoalRows');list.replaceChildren();
+  for(const x of g.rows){const row=wsEl('div','','typing-hud-row');row.append(wsEl('span',(x.have>=x.need?'✅ ':'')+x.name),wsEl('strong',x.have.toLocaleString()+' / '+x.need.toLocaleString()));list.append(row)}
+  if(!g.rows.length)list.append(wsEl('div','目標達成！','mini'));
+ }else $('typingGoalRows').replaceChildren();
+ const tasks=dailyTasks(),done=tasks.filter(t=>dailyLeft(t)===0).length,t=tasks.find(t=>dailyLeft(t)>0);
+ $('typingDailyTicker').textContent='🌸 '+done+'/'+tasks.length+(workshop.stamps[localDate()]?' スタンプ獲得！':t?' · '+(t.kind==='mat'?MAT[t.id].name:PROC[t.id].name)+' '+(t.n-dailyLeft(t))+'/'+t.n:'');
+ $('typingDailyTicker').title=tasks.map(t=>dailyTaskName(t)+' '+(t.n-dailyLeft(t))+'/'+t.n).join(' ／ ');
+ const dailyList=$('typingDailyRows');dailyList.replaceChildren();
+ for(const t of tasks){const row=wsEl('div','','typing-hud-row');row.append(wsEl('span',(!dailyLeft(t)?'✅ ':'')+dailyTaskName(t)),wsEl('strong',(t.n-dailyLeft(t))+' / '+t.n));dailyList.append(row)}
+ $('typingSessionTicker').textContent='今回 '+typingSession.chars.toLocaleString()+'字 · 採取 '+typingSession.harvests.toLocaleString()+' · 加工 '+typingSession.processed.toLocaleString();
+ $('typingSessionTicker').title=$('typingSessionTicker').textContent;
+ $('typingSessionTitle').textContent='📊 今回のタイピング：'+typingSession.chars.toLocaleString()+'文字 ／ '+typingSession.harvests.toLocaleString()+'採取 ／ '+typingSession.processed.toLocaleString()+'加工';
+ $('typingRareTitle').textContent='✨ レアドロップ履歴（'+workshop.rareHistory.length+'件・最新'+TYPING_HISTORY_LIMIT+'件まで）';
+ if($('typingSessionDetails').open)renderTypingSession();
+ if($('typingRareDetails').open)renderTypingRare();
+}
+function renderTypingSession(){
+ const root=$('typingSessionRows');root.replaceChildren();
+ root.append(wsEl('p','ページを開いた時（または集計リセット時）からのタイピング報酬。手動加工・製作・納品は含めません。','hint'),wsEl('p','正解 '+typingSession.questions.toLocaleString()+'問 ／ 宝物 '+typingSession.treasureCount.toLocaleString()+'個 ／ レア通知 '+typingSession.rareCount.toLocaleString()+'件','mini'));
+ const sections=[['採取素材',typingSession.materials,k=>{const [id,q]=k.split(':');return MAT[id].icon+' '+MAT[id].name+' ['+QN[q]+']'}],['加工品',typingSession.products,k=>PROC[k].icon+' '+PROC[k].name],['宝物',typingSession.treasures,k=>{const t=TREASURES.find(t=>t.id===k);return t.icon+' '+t.name}]];
+ for(const [title,items,describe] of sections){
+  root.append(wsEl('strong',title));
+  const entries=Object.entries(items).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  if(!entries.length)root.append(wsEl('div','まだ獲得なし','mini'));
+  for(const [k,n] of entries){const row=wsEl('div','','typing-hud-row');row.append(wsEl('span',describe(k)),wsEl('strong','×'+n.toLocaleString()));root.append(row)}
+ }
+}
+function renderTypingRare(){
+ const root=$('typingRareRows');root.replaceChildren();
+ if(!workshop.rareHistory.length){root.append(wsEl('p','まだレアドロップの記録はないよ。','hint'));return}
+ for(const h of workshop.rareHistory){const row=wsEl('div','','typing-rare-row');row.append(wsEl('strong',rareHistoryDescription(h)),wsEl('div',new Date(h.at).toLocaleString('ja-JP'),'mini'));root.append(row)}
+}
+
 let workshop=loadWorkshop(),wsTab='gather',warehouseArea='',warehouseSearch='',recipeFilter='',equipFilter='',contractArea='',museumArea='',museumFilter='all',wsToast='';
 function saveWorkshop(){try{localStorage.setItem(WORKSHOP_KEY,JSON.stringify(workshop));$('wsSaveWarning').hidden=true}catch{$('wsSaveWarning').hidden=false}}
 function hasWorkshopProgress(){return !!(workshop.harvests||Object.keys(workshop.items).length||Object.keys(workshop.tools).length||Object.keys(workshop.museum).length||Object.keys(workshop.delivered).length)}
@@ -903,7 +1057,7 @@ function restoreGameExtras(extra){
  // A full new backup restores both inventories together. Older ones have no
  // workshop inventory; preserve current workshop and (if used) its tied treasures.
  if(extra?.workshop&&typeof extra.workshop==='object'){
-  restoreRewards(extra.rewards);workshop=sanitizeWorkshop(extra.workshop);
+  restoreRewards(extra.rewards);workshop=sanitizeWorkshop(extra.workshop);typingSession=newTypingSession();previousTypingGoal=null;
  }else if(hasWorkshopProgress()){
   restoreRewards(rewardState);
  }else restoreRewards(extra?.rewards);
@@ -972,21 +1126,22 @@ function drawMaterial(a,random=Math.random){
  return {m,q};
 }
 function gatherAfterTyping(chars){
+ typingSession.chars=clampSum(typingSession.chars,chars);typingSession.questions=clampSum(typingSession.questions,1);
  ensureDaily();ensureArea();const goalWasReady=workshop.targetAuto&&planGoal(currentGoal(),true).materialsReady;const startMove=applyGoalRoute();const a=AREA[workshop.area],before=wsLv(a.skill).level;
  const bid=activeId,bs=workshop.bookStats[bid]||(workshop.bookStats[bid]={rolls:0,chars:0,processed:0,title:catalogue.find(c=>c.id===bid)?.title||bid});
  bs.chars=clampSum(bs.chars,chars);workshop.rareHit=false;workshop.lastEvent='';
  if(workshop.targetAuto&&currentGoal()){
   const action=goalAutoAction(planGoal(currentGoal(),true));
   if(action.kind==='process'&&processOne(action.p,false)){
-   bs.processed=clampSum(bs.processed,1);
+   bs.processed=clampSum(bs.processed,1);recordTypingProduct(action.p);
    wsToast=appendGoalMove('🎯 '+action.p.icon+' '+action.p.name+' ×1 自動タイピング加工！');
    if(planGoal(currentGoal(),true).materialsReady)wsToast+=' ／ 🎉 目標の材料が全部そろった！';
-   workshop.lastEvent=wsToast;saveWorkshop();renderWorkshop();return;
+   workshop.lastEvent=wsToast;saveWorkshop();renderWorkshop(true);return;
   }
  }
  if(workshop.mode==='process'&&!workshop.targetAuto){
   const p=PROC[workshop.processTarget];
-  if(processOne(p,false)){bs.processed=clampSum(bs.processed,1);wsToast=p.icon+' '+p.name+' ×1 加工！';workshop.lastEvent=wsToast;saveWorkshop();renderWorkshop();return;}
+  if(processOne(p,false)){bs.processed=clampSum(bs.processed,1);recordTypingProduct(p);wsToast=p.icon+' '+p.name+' ×1 加工！';workshop.lastEvent=wsToast;saveWorkshop();renderWorkshop(true);return;}
   // If the chosen processing recipe cannot run, no materials are spent. Gather one instead.
   wsToast='加工不可のため通常採取：';
  }
@@ -996,14 +1151,14 @@ function gatherAfterTyping(chars){
  const messages=[],counts={},events=[];let matBP=0;
  for(let i=0;i<rolls;i++){
   const {m,q}=drawMaterial(a),key=matKey(m.id,q);
-  workshop.items[key]=clampSum(workshop.items[key],1);workshop.found[key]=clampSum(workshop.found[key],1);counts[key]=(counts[key]||0)+1;matBP+=materialMastery(m)*5;if(q===0)dailyProgress('mat',m.id);
+  recordTypingMaterial(m,q,!workshop.found[key]);workshop.items[key]=clampSum(workshop.items[key],1);workshop.found[key]=clampSum(workshop.found[key],1);counts[key]=(counts[key]||0)+1;matBP+=materialMastery(m)*5;if(q===0)dailyProgress('mat',m.id);
   workshop.harvests=clampSum(workshop.harvests,1);workshop.areaRolls[a.id]=clampSum(workshop.areaRolls[a.id],1);bs.rolls=clampSum(bs.rolls,1);
   workshop.last={id:m.id,q,skill:a.skill};
-  if(m.index>=3&&!m.research){events.push(m.icon+' '+m.name);workshop.rareHit=true}
+  if(m.index>=3){events.push(m.icon+' '+m.name);workshop.rareHit=true}
   const pet=PETS.find(p=>p.area===a.id);
-  if(Math.random()<pet.odds*areaPetMultiplier(a)/100){const first=!workshop.pets[pet.id];workshop.pets[pet.id]=clampSum(workshop.pets[pet.id],1);if(!first)workshop.petXp[pet.id]=clampSum(workshop.petXp[pet.id],30);events.push((first?'新しいペット！ ':'仲間発見・XP+30 ')+pet.icon+pet.name);workshop.rareHit=true}
+  if(Math.random()<pet.odds*areaPetMultiplier(a)/100){const first=!workshop.pets[pet.id];recordRareTyping('pet',pet.id,first);workshop.pets[pet.id]=clampSum(workshop.pets[pet.id],1);if(!first)workshop.petXp[pet.id]=clampSum(workshop.petXp[pet.id],30);events.push((first?'新しいペット！ ':'仲間発見・XP+30 ')+pet.icon+pet.name);workshop.rareHit=true}
   const secret=HIDDEN_AREAS[a.skill][0];
-  if(!a.hidden&&!workshop.hidden[secret]&&Math.random()<.0005){workshop.hidden[secret]=true;events.push('秘境解放！ '+AREA[secret].name);workshop.rareHit=true}
+  if(!a.hidden&&!workshop.hidden[secret]&&Math.random()<.0005){workshop.hidden[secret]=true;recordRareTyping('secret',secret,true);events.push('秘境解放！ '+AREA[secret].name);workshop.rareHit=true}
   const petId=workshop.petEquipped;
   if(petId&&workshop.pets[petId])workshop.petXp[petId]=clampSum(workshop.petXp[petId],1);
  }
@@ -1013,7 +1168,7 @@ function gatherAfterTyping(chars){
  const prefix=workshop.mode==='process'&&!workshop.targetAuto?'加工不可→採取 · ':'';
  wsToast=prefix+(events.length?events.join(' ／ ')+' · ':'')+(rolls?messages.join('、'):'あと '+(50-workshop.carry[a.id])+'文字で採取');
  wsToast=appendGoalMove(startMove?(startMove+' ／ '+wsToast):wsToast);if(workshop.targetAuto&&!goalWasReady&&planGoal(currentGoal(),true).materialsReady)wsToast+=' ／ 🎉 目標の材料が全部そろった！';workshop.lastEvent=wsToast;
- saveWorkshop();renderWorkshop();
+ saveWorkshop();renderWorkshop(true);
 }
 
 function ownedMat(id,q=null){return q===null?QN.reduce((n,_,i)=>n+(workshop.items[matKey(id,i)]||0),0):(workshop.items[matKey(id,q)]||0)}
@@ -1042,7 +1197,7 @@ function wsConfirmConsume(req,action){
  return !treasure||confirm(action+'します。宝物を消費します（発見記録は残ります）。 続けますか？');
 }
 function finishWs(message){
- workshop.lastEvent='';workshop.rareHit=false;ensureArea();wsToast=appendGoalMove(message);saveWorkshop();saveRewards();renderRewards();renderWorkshop();
+ workshop.lastEvent='';workshop.rareHit=false;ensureArea();wsToast=appendGoalMove(message);saveWorkshop();saveRewards();renderRewards();renderWorkshop(true);
 }
 function craftItem(id){
  const r=RECIPES[id];if(!r||!recipeVisible(r)||(r.facility&&!facilityLevel(r.facility))||craftLevel(r.skill).level<r.needLv||!hasNeeds(r.req))return;
@@ -1110,12 +1265,12 @@ function updateWorkshopTicker(){
  t.classList.toggle('rare-hit',!!workshop.rareHit);updateTargetTicker();
  t.title=t.textContent;
 }
-function renderWorkshop(){
+function renderWorkshop(fromAction=false){
  ensureArea();
  $('wsCoins').textContent='工房券 '+workshop.seals.toLocaleString()+'枚';
  $('wsCollected').textContent='採取 '+workshop.harvests.toLocaleString()+'回';
  $('wsMessage').textContent=wsToast;
- updateWorkshopTicker();
+ updateWorkshopTicker();updateTypingHUD(fromAction);
  for(const child of $('wsTabs').children){const selected=child.dataset.tab===wsTab;child.className=selected?'':'secondary';child.setAttribute('aria-pressed',String(selected))}
  const root=$('wsContent');root.replaceChildren();
  ({gather:renderGather,warehouse:renderWarehouse,craft:renderCraft,equip:renderEquip,deliver:renderDeliver,museum:renderMuseum,facility:renderFacility,process:renderProcessing,pets:renderPets,gearbook:renderGearBook,stats:renderHarvestStats,bulk:renderBulk,growth:renderGrowth,daily:renderDaily,village:renderVillage,research:renderRareResearch}[wsTab]||renderGather)(root);if(!$('wikiPanel').hidden&&!document.getElementById('typingCard').classList.contains('typing-focused'))renderWiki();
@@ -1489,6 +1644,7 @@ function renderWiki(){
  let count=0;
  const row=(category,heading,lines)=>{if(wikiCategory!=='all'&&wikiCategory!==category)return;if(q&&![heading,...lines].join(' ').toLowerCase().includes(q))return;count++;wikiDetails(root,heading,lines)};
  row('guide','🔰 はじめに', ['採取：小説1問の正解で1回、または50文字ごとに1回。時間制限・スタミナなし。','1文字につき選んだ採取技能に1 XP。採取Lv.8・ランク1以上の道具を一度製作で第2エリア、Lv.20・ランク2以上の道具を一度製作で第3エリア。装備は不要。','タイピング加工：選択したレシピを1問につき1個加工。通常素材が不足した場合、1回採取に切り替わる。','素材の品質：通常品質・高品質・最高品質は別々に扱い、以前の品質不問は通常品質のみ。製作・加工・施設建築・納品では指定品質でなければ使えません。','博物館：3品質を個別に寄贈。装備図鑑：製作・強化履歴を+0〜+15まで保存。','装備強化：同種・同強化値の装備3個を使用。失敗時1個消費。装備図鑑の最高強化値は消費しても永続。','装備パッシブ：各技能の道具・お守りごとに、最強装備の旧効果の90%を適用。ほかの種類は合計で残り10%以内を少しずつ追加するため、旧最大効果を超えません。同種類は最高強化値のみ。着脱不要。','製作目標：自動進行ONで不足素材（加工の原料を含む）の入手先へ移動し、採取可能な原料がそろうと1問ごとに必要な加工品を自動加工。通常品質のみを消費。未解放の場所には移動しません。装備製作は手動。手動で採取場所または加工モードを選ぶと自動進行OFF。依頼納品も目標に設定でき、必要な品質・個数を自動判定。目標件数は1・5・10・20・50・100件から設定（納品は1件ずつ手動）。装備製作と納品は同時に1つの目標のみ。','ペット：発見した全ペットが対応技能に微量のパッシブ効果を発揮（旧同行効果の5%）。1匹を育成対象に選択可能。同行自体に追加効果なし。','セーブは端末内。既存の本棚・進捗・工房を含むバックアップを定期的に保存。']);
+ row('guide','⌨️ タイピング画面の進捗と履歴',['目標の必要数量・デイリー・今回の採取/加工をタイピング画面に表示。詳細はキーボードを閉じて確認できます。','効果音は入力設定からON/OFF（初期OFF）。目標の必要な材料がそろった時だけ鳴ります。','今回の集計はページを開いてから。レアドロップ履歴は新規の希少素材・宝物・ペット・秘境を最新200件まで保存。']);
  row('guide','🌱 ちりつも・目標・スタンプ',['博物館3品質・素材熟練・エリア熟練・称号・強化熟練・加工品熟練・読破・素材研究・村づくりの効果はすべて微量・上限あり。採取・加工の手数は減りません。','素材と加工品の在庫目標、複数個の製作目標、施設建築・博物館寄贈・大量納品・村への提供・素材研究・デイリーを目標設定可能。通常品質のみ指定のない素材に使用。','毎日、通常品質の素材2種類と加工品1種類の新規獲得を記録。全達成でスタンプ1つ。前日の未達成は翌日リセット、獲得済みスタンプは永久。パッシブ効果なし。']);
  row('guide','❔ 秘境', ['各技能の通常エリアで採取ごとに0.05%（1/2,000）でその技能の秘境を発見。','発見後は永久に選択可能。未発見の地名・素材・ペットはWikiでも隠しています。']);
  for(const a of AREAS){if(a.hidden&&!workshop.hidden[a.id])continue;row('area',a.icon+' '+a.name,[SKILL[a.skill].name+' ／ '+(a.hidden?'発見済みの秘境':a.tier===0?'最初から入場可能':a.tier===1?'採取 Lv.8 ＋ ランク1以上の道具を一度製作':'採取 Lv.20 ＋ ランク2以上の道具を一度製作'),...a.materials.map(m=>m.icon+' '+m.name+'：'+percent(actualOdds(m))+(m.research?'（研究所Lv.1で0.1%）':'')), '抽選回数（更新後）：'+(workshop.areaRolls[a.id]||0),'ペット遭遇：'+percent(PETS.find(p=>p.area===a.id).odds)])}
@@ -1505,6 +1661,11 @@ function renderWiki(){
 
 const WS_TABS=[['gather','採取'],['warehouse','倉庫'],['process','加工'],['craft','製作'],['equip','装備'],['facility','施設'],['pets','ペット'],['deliver','依頼納品'],['bulk','大量納品'],['museum','博物館'],['gearbook','装備図鑑'],['stats','採取記録'],['growth','ちりつも'],['daily','デイリー'],['village','村づくり'],['research','素材研究']];
 for(const [id,label] of WS_TABS){const b=wsButton(label,()=>{wsTab=id;wsToast='';renderWorkshop()});b.dataset.tab=id;$('wsTabs').append(b)}
+$('typingSessionDetails').addEventListener('toggle',()=>{if($('typingSessionDetails').open)renderTypingSession()});
+$('typingRareDetails').addEventListener('toggle',()=>{if($('typingRareDetails').open)renderTypingRare()});
+$('typingSessionReset').onclick=()=>{if(confirm('今回のタイピング集計だけをリセットしますか？ 素材・進捗・レア履歴は消えません。')){typingSession=newTypingSession();updateTypingHUD()}};
+document.addEventListener('pointerdown',primeGoalAudio);document.addEventListener('keydown',primeGoalAudio);
+window.addEventListener('focus',()=>{if(expReady){updateWorkshopTicker();updateTypingHUD()}});
 expReady=true;ensureArea();wsToast=appendGoalMove(wsToast);saveWorkshop();renderWorkshop();renderRewards();
 
 (async()=>{catalogue=getCat();renderLibrary();if(catalogue.length)await selectBook(catalogue.find(x=>x.id===localStorage.getItem('literary-last-book'))?.id||(catalogue.some(x=>x.id==='789')?'789':catalogue[0].id));else{$('setup').style.display='none';$('app').style.display='none'}})();
