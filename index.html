@@ -118,7 +118,8 @@
 .typing-rare-row{padding:7px 0;border-bottom:1px solid #f0dfe6;font-size:13px;overflow-wrap:anywhere}
 #rankOverview{margin:10px 0}#rankOverview .rank-overview{width:100%;text-align:left;margin:0;padding:10px 12px;background:#fff3f7;color:#783b59;border:1px solid #e9b8cb;border-radius:10px;box-sizing:border-box;font-size:13px;line-height:1.5}
 .rank-overview-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}.rank-overview-top strong{font-size:16px}.rank-overview progress{height:7px;margin:4px 0;display:block;width:100%}.rank-overview-next{overflow-wrap:anywhere}.rank-hero{background:#fff3f7!important}.rank-current{border:2px solid #dda2bd!important;background:#fff6fa!important}.rank-detail{font-size:14px;line-height:1.6;margin:5px 0 10px}.rank-check{padding:7px 0;border-bottom:1px solid #f0dfe6;font-size:13px;line-height:1.5}.rank-check-next{color:#a23e69;font-weight:700}.rank-current .ws-actions button{margin:3px 0}.rank-current .ws-needs{margin:4px 0}
-</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換あり・時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 3.0 · 工房ランク</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="rankOpen('rank')">工房ランク</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
+#automationTicker{font-size:12px;line-height:1.35;color:#865069;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#automationTicker:empty{display:none}#automationConfirm{padding:5px 9px!important;font-size:12px!important;margin:3px 0!important}#automationConfirm[hidden]{display:none!important}.life-auto-box{background:#fff5f9!important;border-color:#e4b3c8!important}.life-auto-box .life-next{font-size:13px!important;color:#82425f}.life-tabs,.life-skill-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.life-tabs button,.life-skill-grid button{margin:0;padding:7px 3px!important;font-size:12px!important;line-height:1.3;white-space:normal;overflow-wrap:anywhere}.life-skill-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.life-auto-box p{margin:6px 0}.rank-current .ws-need,.life-auto-box .ws-need{font-size:13px}.life-page-title{color:#82425f}
+</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換あり・時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 4.0 · 専門技能と文明</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="rankOpen('rank')">工房ランク</button><button class="secondary" onclick="rankOpen('life')">専門技能</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
 <div class="scribe-level"><strong id="scribeLevel">Lv. 1</strong><span class="scribe-title" id="scribeTitle">見習いの写本職人</span></div>
 <progress id="scribeXpBar" value="0" max="250" aria-label="次のレベルまでの経験値"></progress>
 <div class="scribe-summary"><span id="scribeXp"></span><span id="scribeRemaining"></span></div>
@@ -150,7 +151,7 @@
 <button id="narouAdd">この話を本棚に追加</button>
 <p id="narouMessage" role="status" class="hint"></p>
 </section>
-<section class="panel" id="setup"><h2>🐈 最初に小説を読み込もう</h2><p>青空文庫の公式ZIPファイルを一度ダウンロードして、ここから選んでね。ZIPのまま読み込めます。</p><p><a class="btn" href="https://www.aozora.gr.jp/cards/000148/files/789_ruby_5639.zip" target="_blank" rel="noopener">① 公式の小説ZIPを保存</a></p><label for="file">② 保存したZIPを選択（TXTでもOK）</label><input type="file" id="file" accept=".zip,.txt,text/plain,application/zip"><p id="importStatus" role="status"></p><small>本文はこのiPhoneのブラウザ内に保存します。外部へ送信しません。青空文庫のルビ・編集注記・底本情報は入力対象から除外します。</small></section><section id="app"><section class="panel"><h2 id="bookHeading">📖 吾輩は猫である</h2><div id="stats"></div><progress id="bar" max="100" value="0"></progress><p class="muted" id="chapter"></p></section><div id="typingDock"><section class="panel" id="typingCard"><p class="muted">緑色は入力済み。漢字変換を確定してから判定するよ。</p><div class="extra"><details><summary>⚙️ 入力設定</summary><label><input type="checkbox" id="autoNext"> 正解したら自動で次へ</label><label><input type="checkbox" id="strictMatch"> 句読点・空白・全角半角も厳密に照合</label><label><input type="checkbox" id="spoiler"> 次の表示範囲を隠す</label><label><input type="checkbox" id="goalSound"> 目標の材料がそろった時に効果音（初期OFF）</label><label>お手本の表示範囲<select id="windowSize"><option value="0">従来どおり（1問全部）</option><option value="25">短め（約25文字ずつ）</option><option value="55">中くらい（約55文字ずつ）</option></select></label><p class="hint">短い表示でも入力欄は1問分を保持します。既存の問題区切りは変更しません。</p></details><div id="episodeNow" class="mini"></div><div id="episodeProgress" class="mini"></div><div id="typingLinks"></div></div><div id="scribeTicker" role="status" aria-live="polite"></div><div id="gatherTicker" role="status" aria-live="polite"></div><div id="targetTicker"></div><div id="typingGoalMeter" hidden><progress id="typingGoalProgress" max="1" value="0" aria-label="目標の進捗"></progress><span id="typingGoalCount"></span></div><div id="typingCompactStats"><span id="typingDailyTicker"></span><span id="typingSessionTicker"></span></div><div id="passage"></div><div class="extra"><button class="secondary" id="favoriteAdd">♡ この文章を保存</button><button class="secondary" id="readingOpen">入力済みを読み返す</button><button class="secondary" id="quickNextEpisode">次の話を登録</button></div><label for="answer">✍️ この文章を入力</label><textarea id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここにフリック入力してね"></textarea><p id="feedback" role="status"></p><div id="typingActions"><button id="next" style="display:none">次の文章へ →</button><button class="secondary" id="skip">入力欄を消す</button><button class="secondary" id="typingClose" type="button">キーボードを閉じる</button></div><div id="typingHudDetails" class="extra">
+<section class="panel" id="setup"><h2>🐈 最初に小説を読み込もう</h2><p>青空文庫の公式ZIPファイルを一度ダウンロードして、ここから選んでね。ZIPのまま読み込めます。</p><p><a class="btn" href="https://www.aozora.gr.jp/cards/000148/files/789_ruby_5639.zip" target="_blank" rel="noopener">① 公式の小説ZIPを保存</a></p><label for="file">② 保存したZIPを選択（TXTでもOK）</label><input type="file" id="file" accept=".zip,.txt,text/plain,application/zip"><p id="importStatus" role="status"></p><small>本文はこのiPhoneのブラウザ内に保存します。外部へ送信しません。青空文庫のルビ・編集注記・底本情報は入力対象から除外します。</small></section><section id="app"><section class="panel"><h2 id="bookHeading">📖 吾輩は猫である</h2><div id="stats"></div><progress id="bar" max="100" value="0"></progress><p class="muted" id="chapter"></p></section><div id="typingDock"><section class="panel" id="typingCard"><p class="muted">緑色は入力済み。漢字変換を確定してから判定するよ。</p><div class="extra"><details><summary>⚙️ 入力設定</summary><label><input type="checkbox" id="autoNext"> 正解したら自動で次へ</label><label><input type="checkbox" id="strictMatch"> 句読点・空白・全角半角も厳密に照合</label><label><input type="checkbox" id="spoiler"> 次の表示範囲を隠す</label><label><input type="checkbox" id="goalSound"> 目標の材料がそろった時に効果音（初期OFF）</label><label>お手本の表示範囲<select id="windowSize"><option value="0">従来どおり（1問全部）</option><option value="25">短め（約25文字ずつ）</option><option value="55">中くらい（約55文字ずつ）</option></select></label><p class="hint">短い表示でも入力欄は1問分を保持します。既存の問題区切りは変更しません。</p></details><div id="episodeNow" class="mini"></div><div id="episodeProgress" class="mini"></div><div id="typingLinks"></div></div><div id="scribeTicker" role="status" aria-live="polite"></div><div id="gatherTicker" role="status" aria-live="polite"></div><div id="targetTicker"></div><div id="automationTicker" role="status"></div><button type="button" id="automationConfirm" hidden>消費を確認して実行</button><div id="typingGoalMeter" hidden><progress id="typingGoalProgress" max="1" value="0" aria-label="目標の進捗"></progress><span id="typingGoalCount"></span></div><div id="typingCompactStats"><span id="typingDailyTicker"></span><span id="typingSessionTicker"></span></div><div id="passage"></div><div class="extra"><button class="secondary" id="favoriteAdd">♡ この文章を保存</button><button class="secondary" id="readingOpen">入力済みを読み返す</button><button class="secondary" id="quickNextEpisode">次の話を登録</button></div><label for="answer">✍️ この文章を入力</label><textarea id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここにフリック入力してね"></textarea><p id="feedback" role="status"></p><div id="typingActions"><button id="next" style="display:none">次の文章へ →</button><button class="secondary" id="skip">入力欄を消す</button><button class="secondary" id="typingClose" type="button">キーボードを閉じる</button></div><div id="typingHudDetails" class="extra">
 <details id="typingGoalDetails" hidden><summary>🎯 目標の必要数を確認</summary><div id="typingGoalRows"></div></details>
 <details id="typingDailyDetails"><summary>🌸 今日のデイリー進捗</summary><div id="typingDailyRows"></div></details>
 <details id="typingSessionDetails"><summary id="typingSessionTitle">📊 今回のタイピング</summary><div id="typingSessionRows"></div><button class="secondary" type="button" id="typingSessionReset">今回の集計だけリセット</button></details>
@@ -694,6 +695,106 @@ function gearKey(id,lv){return id+':'+lv}
 function parseGear(k){if(typeof k!=='string')return null;const [id,n,...rest]=k.split(':');const lv=Number(n);return !rest.length&&RECIPES[id]&&Number.isInteger(lv)&&lv>=0&&lv<=15?{id,lv,r:RECIPES[id]}:null}
 const MATERIAL_KEYS=MATERIALS.flatMap(m=>QN.map((_,i)=>matKey(m.id,i)));
 const SKILL_KEYS=SKILLS.map(x=>x.id), SLOTS=SKILL_KEYS.concat('charm');
+// 専門技能・文明拡張。既存の素材・レベル・抽選テーブルとは別IDを使用。
+const LIFE_SKILLS=[
+ ['forage','採集','🌿'],['farm','農業','🌱'],['archaeology','考古学','🏺'],['field','野外観察','🪶'],
+ ['weave','織物','🧵'],['jewel','宝飾','💍'],['preserve','食品保存','🥫'],['handicraft','工芸','🧶'],
+ ['build','建築技術','🧱'],['cartography','記録学','📜'],['expedition','探索調査','🗺️'],['summon','精霊召喚','✨']
+].map(([id,name,icon])=>({id,name,icon}));
+const LIFE_SK=Object.fromEntries(LIFE_SKILLS.map(s=>[s.id,s]));
+const LIFE_TIERS=[1,4,10,18,30];
+const LIFE_AGES=['はじまりの集落','石と木の村','職人の街','交易王国','機械都市','星灯りの都市','星の文明'];
+const LIFE_ITEMS=[], LIFE={};
+const lx=(id,n=1)=>({kind:'life',id,n});
+const lm=(id,n=1,q=0)=>materialNeed(id,n,q);
+const lp=(id,n=1)=>processedNeed(id,n);
+const lid=(s,t,i)=>'life-'+s+'-'+t+'-'+i;
+function lifeDefine(s,t,i,name,req=[]){
+ const item={id:lid(s,t,i),skill:s,tier:t,level:LIFE_TIERS[t],name,icon:LIFE_SK[s].icon,chars:Math.max(20,30+t*15+(req.length?15:0)+i*5),req};
+ LIFE_ITEMS.push(item);LIFE[item.id]=item;return item;
+}
+const LIFE_HARVEST_NAMES={
+ forage:[['野草','小さな木の実','野花','植物繊維'],['香草','甘い果実','青い染草','樹皮繊維'],['高山薬草','山ぶどう','紅染草','丈夫な蔓'],['月香草','雪の果実','銀染草','星絹草'],['星野の薬草','暁の果実','天光染草','精霊の蔓']],
+ farm:[['小麦','豆','綿花','かぶ'],['大麦','にんじん','亜麻','いちご'],['稲穂','かぼちゃ','絹綿','薬用豆'],['月麦','紫いも','月光綿','星豆'],['黄金穀物','天上野菜','星絹綿','虹色豆']],
+ archaeology:[['土器片','古い石片','粘土','古銭片'],['刻印片','青銅片','壁画片','石板片'],['古代ガラス','装飾石','封印片','文字片'],['星の土器片','古代機構片','月の記録片','隕石片'],['失われた写本片','星図石片','天球機構片','光る碑文片']],
+ field:[['落ち羽','獣の抜け毛','蜜','貝殻片'],['鱗片','柔毛','野生蜜','鳥の足跡標本'],['銀羽','長毛','花蜜','蝶の羽標本'],['月羽','雪毛','月花蜜','星の足跡標本'],['天光羽','精霊毛','星の蜜','虹の鱗標本']]
+};
+for(const [s,tiers] of Object.entries(LIFE_HARVEST_NAMES))tiers.forEach((names,t)=>names.forEach((name,i)=>lifeDefine(s,t,i,name)));
+const LIFE_MADE_NAMES={
+ weave:[['綿糸','粗織布','染め布'],['亜麻糸','丈夫な布','彩りの帯'],['絹糸','上質織物','旅装束'],['月光糸','銀色織物','星織の外套'],['天光糸','精霊織物','星空の衣']],
+ jewel:[['石のビーズ','素朴な指輪','花の飾り'],['青銅の指輪','青い首飾り','琥珀風ブローチ'],['銀の耳飾り','装飾石の指輪','光る腕輪'],['月銀の首飾り','星石の指輪','月の宝冠'],['天球の指輪','虹光の宝冠','星界の宝飾']],
+ preserve:[['麦の乾パン','果実のジャム','豆の保存食'],['香草パン','根菜の瓶詰め','蜂蜜漬け'],['米の干し飯','山ぶどうの保存果','栄養食'],['月麦の保存食','雪果の蜜漬け','月光の携行食'],['黄金穀物の糧食','暁果の蜜漬け','星旅の携行食']],
+ handicraft:[['小さな陶器','編みかご','羽根ペン'],['彩色陶器','亜麻の鞄','彫刻飾り'],['古代風陶器','絹の手帳','装飾箱'],['月の陶器','星織の鞄','星灯りのランタン'],['星界の陶器','天光の手帳','精霊の宝箱']],
+ build:[['粘土れんが','木組み材','石の土台'],['焼きれんが','補強材','石柱'],['装飾タイル','建築用梁','交易所の部材'],['月光タイル','機械部材','星灯りの窓'],['星の建材','天球の柱','星界の門部材']],
+ cartography:[['植物標本','手描き地図','調査記録'],['地層標本','街道地図','風土記録'],['古代の拓本','海岸地図','遺跡調査書'],['月の拓本','天体地図','星光調査書'],['星界の拓本','星間地図','文明の記録書']],
+ expedition:[['草原の調査証','森の調査証','河原の調査証'],['丘陵の調査証','洞窟の調査証','海辺の調査証'],['古い港の調査証','地下水路の調査証','砂の遺跡調査証'],['雪原の調査証','月の庭の調査証','星の観測所調査証'],['天空庭園の調査証','天球遺構の調査証','星界の調査証']],
+ summon:[['若葉の精霊','麦穂の精霊','小石の精霊'],['香草の精霊','青銅の精霊','羽根の精霊'],['絹糸の精霊','古代の精霊','海風の精霊'],['月花の精霊','雪毛の精霊','星灯りの精霊'],['暁の精霊','天球の精霊','星界の精霊']]
+};
+const LEGACY_INPUTS=[['branch','stone','fish','oldpaper'],['sap','iron','shell','tablet'],['hardwood','crystalore','riverfish','ancientpage'],['moonwood','meteorite','deepfish','starmap'],['moonleaf','goldore','coral','lens']];
+for(let t=0;t<5;t++){
+ const g=(s,i,n=1)=>lx(lid(s,t,i),n), p=(s,i,n=1)=>lx(lid(s,t,i),n), old=(i,n=1)=>lm(LEGACY_INPUTS[t][i],n), k=1+Math.floor(t/2);
+ const needs={
+  weave:[[g('farm',2,2),g('forage',3,k)],[p('weave',0,2),g('field',1,k)],[p('weave',1,1),g('forage',2,2)]],
+  jewel:[[g('archaeology',1,2),old(1,k)],[p('jewel',0,1),g('archaeology',3,k)],[p('jewel',0,1),g('forage',2,k),g('field',0,1)]],
+  preserve:[[g('farm',0,2),g('forage',0,k)],[g('forage',1,2),g('field',2,k)],[g('farm',1,2),g('farm',3,1),old(2,k)]],
+  handicraft:[[g('archaeology',2,2),g('forage',2,1)],[g('forage',3,2),p('weave',0,1)],[g('field',0,2),old(3,k)]],
+  build:[[g('archaeology',2,3),old(1,k)],[old(0,2),p('handicraft',1,1)],[g('archaeology',1,2),p('build',0,2)]],
+  cartography:[[g('forage',0,1),g('forage',2,1),old(3,1)],[g('archaeology',0,1),p('handicraft',2,1)],[p('cartography',0,1),p('cartography',1,1),g('field',3,1)]],
+  expedition:[[p('cartography',1,1),p('preserve',0,1)],[p('weave',2,1),p('preserve',1,1)],[p('cartography',2,1),p('jewel',1,1),p('preserve',2,1)]],
+  summon:[[p('jewel',2,1),p('expedition',0,1)],[p('handicraft',0,1),p('weave',1,1),p('expedition',1,1)],[p('build',2,1),p('cartography',2,1),p('expedition',2,1)]]
+ };
+ for(const s of Object.keys(LIFE_MADE_NAMES))LIFE_MADE_NAMES[s][t].forEach((name,i)=>lifeDefine(s,t,i,name,needs[s][i]));
+}
+// 12技能それぞれに三段階の専用道具。製作記録で永続的に効果が解放される。
+const LIFE_TOOL_NAMES=['採集ばさみ','農具','発掘ブラシ','観察スコープ','織り機','宝石工具','保存容器','細工道具','建築測量器','製図道具','調査装備','召喚触媒'];
+const LIFE_TOOLS=[];
+for(const [grade,t] of [[1,0],[2,2],[3,4]])LIFE_SKILLS.forEach((skill,i)=>{
+ const maker=['handicraft','build','jewel','weave'][i%4];
+ const req=[lx(lid(maker,t,0),2+grade),lx(lid('build',t,1),grade),lx(lid('forage',t,3),grade+1),lm(LEGACY_INPUTS[t][1],grade)];
+ const a=lifeDefine(maker,t,10+i,['木製の','職人の','星界の'][grade-1]+LIFE_TOOL_NAMES[i],req);
+ a.gearFor=skill.id;a.gearGrade=grade;LIFE_TOOLS.push(a);
+});
+// 6つの発展段階×3建設。次の時代を開くには3件とも完成。
+const LIFE_PROJECT_NAMES=[
+ ['共同倉庫','集落の台所','調査の掲示板'],
+ ['職人市場','水車付きの工房','街の文書館'],
+ ['交易街道','王立の展示館','王国の大門'],
+ ['機械製作所','大きな温室','文明の観測塔'],
+ ['星灯りの工房街','天球観測所','星の港'],
+ ['星間交易所','精霊の大図書館','星の文明の記念碑']
+];
+const LIFE_PROJECTS=LIFE_PROJECT_NAMES.flatMap((names,era)=>names.map((name,i)=>{
+ const t=Math.min(era,4), mult=era===5?4:1+Math.floor(era/2), item=(s,j,n)=>lx(lid(s,t,j),n*mult);
+ const reqs=[
+  [item('build',0,5),item('build',1,3),item('handicraft',1,2),lm(LEGACY_INPUTS[t][0],10*mult)],
+  [item('preserve',0,4),item('weave',1,2),item('jewel',0,2),lm(LEGACY_INPUTS[t][2],5*mult)],
+  [item('cartography',1,2),item('expedition',0,1),item('build',2,3),lp(era<2?'plank':'ironbar',3*mult)]
+ ];
+ return {id:'life-project-'+era+'-'+i,era,name,icon:'🏛️',chars:150+era*50,req:reqs[i]};
+}));
+const LIFE_ORDERS=Array.from({length:5},(_,t)=>[
+ ['織物の注文','weave',1,5],['保存食の供給','preserve',2,6],['工芸の品評会','handicraft',0,4],
+ ['建材の納品','build',1,6],['調査記録の提出','cartography',2,2],['宝飾商の注文','jewel',2,3]
+].map(([name,s,i,n],j)=>({id:'life-order-'+t+'-'+j,era:t,name:['初級','中級','上級','特級','星級'][t]+' '+name,icon:'📦',chars:80+t*20,req:[lx(lid(s,t,i),n*(t+1)),lx(lid('forage',t,j%4),3*(t+1))],seals:2+t*2}))).flat();
+const LIFE_CONSTRUCTIONS=[...LIFE_PROJECTS,...LIFE_ORDERS], LIFE_BUILD=Object.fromEntries(LIFE_CONSTRUCTIONS.map(x=>[x.id,x]));
+const LIFE_SPIRITS=LIFE_ITEMS.filter(x=>x.skill==='summon');
+const LIFE_MILESTONES=[1,5,10,20,35,50,75,99];
+function cleanLife(raw){
+ const x=raw&&typeof raw==='object'?raw:{},ids=LIFE_ITEMS.map(a=>a.id),buildIds=LIFE_CONSTRUCTIONS.map(a=>a.id);
+ const counts=(v,keys)=>Object.fromEntries(keys.map(id=>[id,wsInt(v?.[id])]).filter(([,n])=>n));
+ const stock=counts(x.stock,ids),found=counts(x.found,ids);
+ for(const [id,n] of Object.entries(stock))found[id]=Math.max(found[id]||0,n);
+ const projects=Object.fromEntries(LIFE_PROJECTS.filter(p=>x.projects?.[p.id]===true).map(p=>[p.id,true]));
+ const carry=counts(x.carry,ids.concat(buildIds));for(const id in carry)carry[id]=Math.min(carry[id],(LIFE[id]||LIFE_BUILD[id]).chars-1);
+ let goal=null;const a=x.goal;if(a&&typeof a==='object'){
+  if(a.kind==='item'&&LIFE[a.id])goal={kind:'item',id:a.id,target:Math.min(Number.MAX_SAFE_INTEGER,Math.max(1,wsInt(a.target)))};
+  if(a.kind==='project'&&LIFE_BUILD[a.id]&&LIFE_PROJECTS.includes(LIFE_BUILD[a.id]))goal={kind:'project',id:a.id,target:1};
+  if(a.kind==='order'&&LIFE_BUILD[a.id]&&LIFE_ORDERS.includes(LIFE_BUILD[a.id]))goal={kind:'order',id:a.id,target:Math.max(1,wsInt(a.target))};
+ }
+ const spiritIds=LIFE_SPIRITS.map(a=>a.id);
+ return {version:1,stock,found,xp:counts(x.xp,LIFE_SKILLS.map(s=>s.id)),projects,orders:counts(x.orders,LIFE_ORDERS.map(o=>o.id)),carry,spirit:spiritIds.includes(x.spirit)&&found[x.spirit]?x.spirit:'',spiritXp:counts(x.spiritXp,spiritIds),craftCounts:counts(x.craftCounts,RECIPE.map(r=>r.id)),actions:wsInt(x.actions),chars:wsInt(x.chars),autoRank:x.autoRank===true,goal,autoNormal:x.autoNormal!==false};
+}
+
 function sanitizeWorkshop(raw){
  const x=raw&&typeof raw==='object'?raw:{},items=wsMapCounts(x.items,MATERIAL_KEYS),found=wsMapCounts(x.found,MATERIAL_KEYS),museum={};
  for(const k of MATERIAL_KEYS){
@@ -703,7 +804,7 @@ function sanitizeWorkshop(raw){
  const tools={};for(const k of Object.keys(x.tools||{})){if(parseGear(k)){const n=wsInt(x.tools[k]);if(n)tools[k]=n}}
  const equipped={};for(const slot of SLOTS){const key=x.equipped?.[slot],g=parseGear(key);if(g&&g.r.slot===slot&&tools[key])equipped[slot]=key}
  const old=x.last, last=old&&MAT[old.id]&&Number.isInteger(old.q)&&old.q>=0&&old.q<=2?{id:old.id,q:old.q,skill:MAT[old.id].area&&AREA[MAT[old.id].area].skill}:null;
- return {...sanitizeExpansion(x),rankDone:Object.fromEntries(Object.entries(x.rankDone||{}).filter(([k,v])=>/^rank-[a-z0-9-]+$/.test(k)&&v===true).slice(0,1000)),version:2,area:AREA[x.area]?x.area:'forest',items,found,museum,tools,equipped,skills:wsMapCounts(x.skills,SKILL_KEYS),craft:wsMapCounts(x.craft,SKILL_KEYS),seals:wsInt(x.seals),delivered:wsMapCounts(x.delivered,CONTRACTS.map(c=>c.id)),harvests:wsInt(x.harvests),last};
+ return {...sanitizeExpansion(x),life:cleanLife(x.life),rankDone:Object.fromEntries(Object.entries(x.rankDone||{}).filter(([k,v])=>/^rank-[a-z0-9-]+$/.test(k)&&v===true).slice(0,1000)),version:2,area:AREA[x.area]?x.area:'forest',items,found,museum,tools,equipped,skills:wsMapCounts(x.skills,SKILL_KEYS),craft:wsMapCounts(x.craft,SKILL_KEYS),seals:wsInt(x.seals),delivered:wsMapCounts(x.delivered,CONTRACTS.map(c=>c.id)),harvests:wsInt(x.harvests),last};
 }
 function loadWorkshop(){try{return sanitizeWorkshop(JSON.parse(localStorage.getItem(WORKSHOP_KEY)||'null'))}catch{return sanitizeWorkshop(null)}}
 function sanitizeExpansion(x){
@@ -874,7 +975,7 @@ function performExtraGoal(g){
 }
 function villageDonate(id,n){
  const value=VILLAGE_GOODS[id];if(!value||!Number.isSafeInteger(n)||n<1||n>10000||ownedMat(id,0)<n)return;
- if(!confirm(MAT[id].name+'（通常）を'+n+'個、村に提供しますか？ 素材は消費されます。'))return;
+ if(!consumeConfirm(MAT[id].name+'（通常）を'+n+'個、村に提供しますか？ 素材は消費されます。'))return;
  if(!spendNeeds([materialNeed(id,n)]))return;
  const before=villageLevel();workshop.village.given[id]=clampSum(workshop.village.given[id],n);workshop.village.points=clampSum(workshop.village.points,n*value);
  const g=workshop.extraGoal;if(g?.kind==='village'&&g.id===id){if(n>=g.count)clearGoal();else g.count-=n}
@@ -882,7 +983,7 @@ function villageDonate(id,n){
 }
 function researchMaterial(id){
  const m=MAT[id];if(!m||m.index<3||m.research||researchLevel(m)>=10||!ownedMat(id,0))return;
- if(!confirm(m.name+'（通常品質）を1個消費して素材研究を進めますか？'))return;
+ if(!consumeConfirm(m.name+'（通常品質）を1個消費して素材研究を進めますか？'))return;
  if(!spendNeeds([materialNeed(id,1)]))return;
  workshop.materialResearch[id]=researchLevel(m)+1;completeExtra('research',id);finishWs('🔬 '+m.name+' 研究 Lv.'+researchLevel(m)+'！');
 }
@@ -1039,7 +1140,7 @@ function updateTypingHUD(fromAction=false){
 function renderTypingSession(){
  const root=$('typingSessionRows');root.replaceChildren();
  root.append(wsEl('p','ページを開いた時（または集計リセット時）からのタイピング報酬。手動加工・製作・納品は含めません。','hint'),wsEl('p','正解 '+typingSession.questions.toLocaleString()+'問 ／ 宝物 '+typingSession.treasureCount.toLocaleString()+'個 ／ レア通知 '+typingSession.rareCount.toLocaleString()+'件','mini'));
- const sections=[['採取素材',typingSession.materials,k=>{const [id,q]=k.split(':');return MAT[id].icon+' '+MAT[id].name+' ['+QN[q]+']'}],['加工品',typingSession.products,k=>PROC[k].icon+' '+PROC[k].name],['宝物',typingSession.treasures,k=>{const t=TREASURES.find(t=>t.id===k);return t.icon+' '+t.name}]];
+ const sections=[['専門技能・文明',typingSession.lifeResults||{},k=>(LIFE[k]||LIFE_BUILD[k])?.name||k],['採取素材',typingSession.materials,k=>{const [id,q]=k.split(':');return MAT[id].icon+' '+MAT[id].name+' ['+QN[q]+']'}],['加工品',typingSession.products,k=>PROC[k].icon+' '+PROC[k].name],['宝物',typingSession.treasures,k=>{const t=TREASURES.find(t=>t.id===k);return t.icon+' '+t.name}]];
  for(const [title,items,describe] of sections){
   root.append(wsEl('strong',title));
   const entries=Object.entries(items).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
@@ -1055,12 +1156,12 @@ function renderTypingRare(){
 
 let workshop=loadWorkshop(),wsTab='gather',warehouseArea='',warehouseSearch='',recipeFilter='',equipFilter='',contractArea='',museumArea='',museumFilter='all',wsToast='';
 function saveWorkshop(){try{localStorage.setItem(WORKSHOP_KEY,JSON.stringify(workshop));$('wsSaveWarning').hidden=true}catch{$('wsSaveWarning').hidden=false}}
-function hasWorkshopProgress(){return !!(workshop.harvests||Object.keys(workshop.items).length||Object.keys(workshop.tools).length||Object.keys(workshop.museum).length||Object.keys(workshop.delivered).length)}
+function hasWorkshopProgress(){return !!(workshop.harvests||Object.keys(workshop.items).length||Object.keys(workshop.tools).length||Object.keys(workshop.museum).length||Object.keys(workshop.delivered).length||workshop.life.actions)}
 function restoreGameExtras(extra){
  // A full new backup restores both inventories together. Older ones have no
  // workshop inventory; preserve current workshop and (if used) its tied treasures.
  if(extra?.workshop&&typeof extra.workshop==='object'){
-  restoreRewards(extra.rewards);workshop=sanitizeWorkshop(extra.workshop);typingSession=newTypingSession();previousTypingGoal=null;
+  restoreRewards(extra.rewards);workshop=sanitizeWorkshop(extra.workshop);typingSession=newTypingSession();previousTypingGoal=null;automationPending=null;
  }else if(hasWorkshopProgress()){
   restoreRewards(rewardState);
  }else restoreRewards(extra?.rewards);
@@ -1128,7 +1229,7 @@ function drawMaterial(a,random=Math.random){
  const rates=qualityRates(a),u=random()*100,q=u<rates[0]?0:u<rates[0]+rates[1]?1:2;
  return {m,q};
 }
-function gatherAfterTyping(chars){
+function legacyGatherAfterTyping(chars){
  typingSession.chars=clampSum(typingSession.chars,chars);typingSession.questions=clampSum(typingSession.questions,1);
  ensureDaily();ensureArea();const goalWasReady=workshop.targetAuto&&planGoal(currentGoal(),true).materialsReady;const startMove=applyGoalRoute();const a=AREA[workshop.area],before=wsLv(a.skill).level;
  const bid=activeId,bs=workshop.bookStats[bid]||(workshop.bookStats[bid]={rolls:0,chars:0,processed:0,title:catalogue.find(c=>c.id===bid)?.title||bid});
@@ -1197,7 +1298,7 @@ function spendNeeds(req){
 function wsConfirmConsume(req,action){
  // Quality substitution is forbidden; preserve the existing rare treasure confirmation.
  const treasure=req.some(n=>n.kind==='treasure');
- return !treasure||confirm(action+'します。宝物を消費します（発見記録は残ります）。 続けますか？');
+ return !treasure||consumeConfirm(action+'します。宝物を消費します（発見記録は残ります）。 続けますか？');
 }
 function finishWs(message){
  workshop.lastEvent='';workshop.rareHit=false;ensureArea();wsToast=appendGoalMove(message);saveWorkshop();saveRewards();renderRewards();renderWorkshop(true);
@@ -1206,7 +1307,7 @@ function craftItem(id){
  const r=RECIPES[id];if(!r||!recipeVisible(r)||(r.facility&&!facilityLevel(r.facility))||craftLevel(r.skill).level<r.needLv||!hasNeeds(r.req))return;
  if(!wsConfirmConsume(r.req,r.name+'を製作'))return;
  if(!spendNeeds(r.req))return;
- const first=highestKnownGear(r)<0;const k=gearKey(id,0);workshop.tools[k]=clampSum(workshop.tools[k],1);workshop.gearFound[k]=true;
+ const first=highestKnownGear(r)<0;workshop.life.craftCounts[id]=clampSum(Math.max(workshop.life.craftCounts[id]||0,first?0:1),1);const k=gearKey(id,0);workshop.tools[k]=clampSum(workshop.tools[k],1);workshop.gearFound[k]=true;
  workshop.craft[r.skill]=clampSum(workshop.craft[r.skill],Math.round(r.xp*(1+facilityLevel('atelier')*.05)));
  let completed=workshop.targetRecipe===id;const batch=workshop.extraGoal;if(batch?.kind==='batch'&&batch.id===id){if(batch.count<=1)completed=true;else batch.count--}if(completed){clearGoal();}
  finishWs(r.icon+' '+r.name+'を製作した！ '+(completed?'🎉 製作目標達成！ ':'')+(first?'🎉 装備パッシブ解放！':'強化用の装備在庫に追加！'));
@@ -1215,7 +1316,7 @@ function upgradeChance(lv){return Math.max(35,90-lv*10)+strengthMastery()*.1}
 function upgradeTool(k){
  const g=parseGear(k);if(!g||g.lv>=15||(workshop.tools[k]||0)<3)return;
  const chance=upgradeChance(g.lv);
- if(!confirm(g.r.name+' +'+g.lv+' を3個使って強化します。成功確率 '+chance+'%。失敗時は1個だけ失います。続けますか？'))return;
+ if(!consumeConfirm(g.r.name+' +'+g.lv+' を3個使って強化します。成功確率 '+chance+'%。失敗時は1個だけ失います。続けますか？'))return;
  workshop.strengthAttempts=clampSum(workshop.strengthAttempts,1);
  if(Math.random()*100<chance){
   const newRecord=g.lv+1>highestKnownGear(g.r);
@@ -1246,7 +1347,7 @@ function deliverContract(id){
 function donateMaterial(id,q){
  if(!MAT[id]||!Number.isInteger(q)||q<0||q>2)return;const key=matKey(id,q);
  if(workshop.museum[key]||!(workshop.items[key]>0))return;
- if(!confirm(MAT[id].name+' ['+QN[q]+'] を1個、博物館に寄贈しますか？'))return;
+ if(!consumeConfirm(MAT[id].name+' ['+QN[q]+'] を1個、博物館に寄贈しますか？'))return;
  workshop.items[key]--;if(!workshop.items[key])delete workshop.items[key];
  workshop.museum[key]=true;workshop.found[key]=Math.max(workshop.found[key]||0,1);completeExtra('museum',id,q);
  finishWs('博物館に '+MAT[id].name+' ['+QN[q]+'] を展示した！');
@@ -1273,10 +1374,10 @@ function renderWorkshop(fromAction=false){
  $('wsCoins').textContent='工房券 '+workshop.seals.toLocaleString()+'枚';
  $('wsCollected').textContent='採取 '+workshop.harvests.toLocaleString()+'回';
  $('wsMessage').textContent=wsToast;
- updateWorkshopTicker();updateTypingHUD(fromAction);updateRankOverview();
+ updateWorkshopTicker();updateTypingHUD(fromAction);updateRankOverview();updateAutomationHUD();
  for(const child of $('wsTabs').children){const selected=child.dataset.tab===wsTab;child.className=selected?'':'secondary';child.setAttribute('aria-pressed',String(selected))}
  const root=$('wsContent');root.replaceChildren();
- ({rank:renderRank,gather:renderGather,warehouse:renderWarehouse,craft:renderCraft,equip:renderEquip,deliver:renderDeliver,museum:renderMuseum,facility:renderFacility,process:renderProcessing,pets:renderPets,gearbook:renderGearBook,stats:renderHarvestStats,bulk:renderBulk,growth:renderGrowth,daily:renderDaily,village:renderVillage,research:renderRareResearch}[wsTab]||renderGather)(root);if(!$('wikiPanel').hidden&&!document.getElementById('typingCard').classList.contains('typing-focused'))renderWiki();
+ ({rank:renderRank,life:renderLife,gather:renderGather,warehouse:renderWarehouse,craft:renderCraft,equip:renderEquip,deliver:renderDeliver,museum:renderMuseum,facility:renderFacility,process:renderProcessing,pets:renderPets,gearbook:renderGearBook,stats:renderHarvestStats,bulk:renderBulk,growth:renderGrowth,daily:renderDaily,village:renderVillage,research:renderRareResearch}[wsTab]||renderGather)(root);if(!$('wikiPanel').hidden&&!document.getElementById('typingCard').classList.contains('typing-focused'))renderWiki();
 }
 function renderGather(root){
  const a=AREA[workshop.area],s=SKILL[a.skill],l=wsLv(a.skill);
@@ -1286,7 +1387,7 @@ function renderGather(root){
  const {tool:gear,charm}=gearPassivesForArea(a);
  head.append(wsEl('div','装備図鑑効果：道具 '+gear.count+'種（解放ランク '+gear.highestRank+'） ／ お守り '+charm.count+'種','mini'));
  head.append(wsEl('div','⚒️ 装備パッシブ：'+gearQualityText(gear.total,charm.total)+'（品質確率上限適用前）','mini'));
- root.append(wsLabel('採取エリア',wsSelect(AREAS.map(x=>[x.id,areaLabel(x),!!areaReason(x)]),a.id,v=>{if(AREA[v]&&!areaReason(AREA[v])){workshop.area=v;workshop.lastEvent='';const paused=workshop.targetAuto;workshop.targetAuto=false;wsToast='採取場所を '+AREA[v].name+' に変更しました。'+(paused?'（目標の自動進行OFF）':'');saveWorkshop();renderWorkshop()}})));
+ root.append(wsLabel('採取エリア',wsSelect(AREAS.map(x=>[x.id,areaLabel(x),!!areaReason(x)]),a.id,v=>{if(AREA[v]&&!areaReason(AREA[v])){stopAutoForManual();workshop.area=v;workshop.lastEvent='';const paused=workshop.targetAuto;workshop.targetAuto=false;wsToast='採取場所を '+AREA[v].name+' に変更しました。'+(paused?'（目標の自動進行OFF）':'');saveWorkshop();renderWorkshop()}})));
  const rates=qualityRates(a);
  const drop=wsBox(root,'入手できる素材','1回の採取で1素材。超レア素材も抽選！');
  for(const m of a.materials){const line=wsEl('div',m.icon+' '+m.name+'　'+percent(actualOdds(m))+' ／ 累計 '+matFound(m.id)+'個','ws-drop');if(!actualOdds(m))line.append(wsEl('span','（研究所 Lv.1 で解放）','mini'));drop.append(line)}
@@ -1396,10 +1497,11 @@ function goalWarning(r){
  return !warning.length||confirm('「'+r.name+'」には未解放の入手先・条件があります。\n\n'+warning.join('\n')+'\n\n目標に設定しますか？\n解放済みの材料を優先し、未解放エリアには移動しません。採取・加工は正解した問題ごとに実行します。');
 }
 function cancelGoal(){
- const r=currentGoal();if(!r)return;
+ stopAutoForManual();const r=currentGoal();if(!r)return;
  clearGoal();workshop.lastEvent='';wsToast=goalLabel(r)+'を解除しました。';saveWorkshop();renderWorkshop();
 }
 function activateGoal(r){
+ stopAutoForManual();
  workshop.extraGoal=r.extra?{...r.extra}:null;
  workshop.targetRecipe=isDeliveryGoal(r)||r.extra?'':r.id;
  workshop.targetContract=isDeliveryGoal(r)?r.id:'';
@@ -1485,12 +1587,12 @@ function setGoal(id){
  activateGoal(r);
 }
 function toggleGoalAuto(){
- workshop.targetAuto=!workshop.targetAuto;if(workshop.targetAuto&&workshop.mode==='process')workshop.mode='question';workshop.lastEvent='';
+ stopAutoForManual();workshop.targetAuto=!workshop.targetAuto;if(workshop.targetAuto&&workshop.mode==='process')workshop.mode='question';workshop.lastEvent='';
  wsToast=appendGoalMove('目標の自動進行（移動・タイピング加工） '+(workshop.targetAuto?'ON':'OFF'));
  saveWorkshop();renderWorkshop()
 }
 function moveToGoalMaterial(id){
- const r=currentGoal(),n=planGoal(r).raw.find(x=>x.id===id&&!x.block);if(!n)return;
+ stopAutoForManual();const r=currentGoal(),n=planGoal(r).raw.find(x=>x.id===id&&!x.block);if(!n)return;
  if(workshop.mode==='process')workshop.mode='question';
  workshop.area=n.area;workshop.lastEvent='';wsToast='🧭 '+goalAreaName(n.m)+' に移動しました。';
  wsTab='gather';saveWorkshop();renderWorkshop();
@@ -1547,7 +1649,7 @@ function updateTargetTicker(){
 }
 function renderGatherControls(root){
  const modes=[['question','1問ごとに1回採取'],['characters','50文字ごとに1回採取'],['process','1問ごとに1個加工']];
- root.append(wsLabel(workshop.targetAuto?'通常の採取頻度（目標加工は1問につき1個）':'タイピング報酬モード',wsSelect(modes,workshop.mode,v=>{workshop.mode=v;workshop.lastEvent='';const paused=v==='process'&&workshop.targetAuto;if(paused)workshop.targetAuto=false;wsToast=appendGoalMove(paused?'手動加工モードに変更（目標の自動進行OFF）':'');saveWorkshop();renderWorkshop()})));
+ root.append(wsLabel(workshop.targetAuto?'通常の採取頻度（目標加工は1問につき1個）':'タイピング報酬モード',wsSelect(modes,workshop.mode,v=>{stopAutoForManual();workshop.mode=v;workshop.lastEvent='';const paused=v==='process'&&workshop.targetAuto;if(paused)workshop.targetAuto=false;wsToast=appendGoalMove(paused?'手動加工モードに変更（目標の自動進行OFF）':'');saveWorkshop();renderWorkshop()})));
  if(workshop.mode==='characters')root.append(wsEl('p','現在のエリア：'+(workshop.carry[workshop.area]||0)+' / 50 文字。端数はエリアごとに保存。','hint'));
  if(workshop.mode==='process'){
   root.append(wsLabel('加工するもの',wsSelect(PROCESS.map(p=>[p.id,p.icon+' '+p.name+(unmetProcess(p)?'（'+unmetProcess(p)+'）':'')]),workshop.processTarget,v=>{workshop.processTarget=v;saveWorkshop();renderWorkshop()})));
@@ -1574,9 +1676,9 @@ function renderProcessing(root){
  for(const [id,name,icon] of PROCESS_SKILLS){const l=procLevel(id);skillbox.append(wsEl('div',icon+' '+name+' Lv.'+l.level+'　'+l.within+'/100 XP','mini'),wsProgress(l))}
  root.append(wsLabel('加工技能',wsSelect([['','すべて'],...PROCESS_SKILLS.map(([id,n,i])=>[id,i+' '+n])],procFilter,v=>{procFilter=v;renderWorkshop()})));
  for(const p of PROCESS){if(procFilter&&p.skill!==procFilter)continue;const reason=unmetProcess(p),row=wsBox(root,p.icon+' '+p.name,P_SKILL[p.skill].name+' Lv.'+p.level+' ／ 所持 '+(workshop.processed[p.id]||0)+'個 ／ 累計 '+(workshop.procFound[p.id]||0)+'個');
-  row.append(wsEl('div','加工品熟練 '+processMastery(p)+'/5 ／ XP '+relativeText(processMastery(p)*5),'mini'),wsNeedList(p.req),wsButton('加工品を目標',()=>setExtraGoal('proc',p.id,0,10),false,true),wsButton(reason||'1個手動加工',()=>processOne(p,true),!!reason),wsButton(workshop.mode==='process'&&workshop.processTarget===p.id?'タイピング加工中':'タイピング加工に設定',()=>{workshop.mode='process';workshop.processTarget=p.id;const paused=workshop.targetAuto;workshop.targetAuto=false;wsToast='加工するもの：'+p.name+(paused?'（目標の自動進行OFF）':'');saveWorkshop();renderWorkshop()},workshop.mode==='process'&&workshop.processTarget===p.id,true),wsButton('Wiki',()=>openWiki(p.name),false,true));
+  row.append(wsEl('div','加工品熟練 '+processMastery(p)+'/5 ／ XP '+relativeText(processMastery(p)*5),'mini'),wsNeedList(p.req),wsButton('加工品を目標',()=>setExtraGoal('proc',p.id,0,10),false,true),wsButton(reason||'1個手動加工',()=>processOne(p,true),!!reason),wsButton(workshop.mode==='process'&&workshop.processTarget===p.id?'タイピング加工中':'タイピング加工に設定',()=>{stopAutoForManual();workshop.mode='process';workshop.processTarget=p.id;const paused=workshop.targetAuto;workshop.targetAuto=false;wsToast='加工するもの：'+p.name+(paused?'（目標の自動進行OFF）':'');saveWorkshop();renderWorkshop()},workshop.mode==='process'&&workshop.processTarget===p.id,true),wsButton('Wiki',()=>openWiki(p.name),false,true));
  }
- root.append(wsButton('採取モードに戻す',()=>{workshop.mode='question';workshop.lastEvent='';wsToast=appendGoalMove('採取モードに戻した！');saveWorkshop();renderWorkshop()}));
+ root.append(wsButton('採取モードに戻す',()=>{stopAutoForManual();workshop.mode='question';workshop.lastEvent='';wsToast=appendGoalMove('採取モードに戻した！');saveWorkshop();renderWorkshop()}));
 }
 function renderPets(root){
  const n=Object.keys(workshop.pets).length;
@@ -1673,10 +1775,10 @@ const rankGear=(r,l=0)=>highestKnownGear(r)>=l;
 const rankTool=(s,n)=>RECIPE.find(r=>r.skill===s.id&&r.slot===s.id&&r.rank===n);
 const rankAreaTitle=a=>a.hidden&&!workshop.hidden[a.id]?'未発見の秘境（'+SKILL[a.skill].name+'）':a.icon+' '+a.name;
 const rankMatTitle=m=>AREA[m.area].hidden&&!workshop.hidden[m.area]?rankAreaTitle(AREA[m.area])+' の素材':m.icon+' '+m.name;
-const rankAction=(label,fn)=>({label,fn});
-const rankExtra=(kind,id,q=0,n=1)=>rankAction('この目標をセット',()=>setExtraGoal(kind,id,q,n,true));
-const rankContract=(c,n=1)=>rankAction('納品目標をセット',()=>setContractGoal(c.id,n,true));
-const rankTabNames={gather:'採取',warehouse:'倉庫',craft:'製作',equip:'装備',deliver:'依頼納品',museum:'博物館',facility:'施設',process:'加工',pets:'ペット',gearbook:'装備図鑑',stats:'採取記録',bulk:'大量納品',growth:'ちりつも',daily:'デイリー',village:'村づくり',research:'素材研究',scribe:'宝物図鑑',books:'本棚'};
+const rankAction=(label,fn,auto=null)=>({label,fn,auto});
+const rankExtra=(kind,id,q=0,n=1)=>rankAction('この目標をセット',()=>setExtraGoal(kind,id,q,n,true),{type:'oldGoal',kind,id,q,n});
+const rankContract=(c,n=1)=>rankAction('納品目標をセット',()=>setContractGoal(c.id,n,true),{type:'contract',id:c.id,n});
+const rankTabNames={gather:'採取',warehouse:'倉庫',craft:'製作',equip:'装備',deliver:'依頼納品',museum:'博物館',facility:'施設',process:'加工',pets:'ペット',gearbook:'装備図鑑',stats:'採取記録',bulk:'大量納品',growth:'ちりつも',daily:'デイリー',village:'村づくり',research:'素材研究',life:'専門技能',scribe:'宝物図鑑',books:'本棚'};
 function rankOpen(tab,filter){
  if(tab==='scribe'){$('scribeCollection').open=true;$('scribePanel').scrollIntoView();return}
  if(tab==='books'){$('library').scrollIntoView();return}
@@ -1686,10 +1788,11 @@ function rankOpen(tab,filter){
  if(tab==='museum'){museumArea=filter||'';museumFilter='all'}
  if(tab==='bulk'){bulkArea='';bulkMat=filter||''}
  if(tab==='gearbook'){gearFilter=filter||'';gearOnlyMissing=false}
+ if(tab==='life'&&filter){if(LIFE_SK[filter]){lifePage='skills';lifeSkillFilter=filter;lifeTierFilter='all'}else if(lifePages.some(([p])=>p===filter))lifePage=filter}
  wsTab=tab;wsToast='';renderWorkshop();$('wsContent').scrollIntoView({block:'start'});
 }
 function rankSelectArea(a){
- if(areaReason(a))return;
+ if(areaReason(a))return;stopAutoForManual();
  workshop.area=a.id;workshop.targetAuto=false;if(workshop.mode==='process')workshop.mode='question';
  workshop.lastEvent='';wsToast='🧭 '+a.name+' に移動しました。既存の目標の自動進行は一時停止。';
  saveWorkshop();renderWorkshop();
@@ -1697,25 +1800,25 @@ function rankSelectArea(a){
 function rankAreaGuide(a){
  if(a.hidden&&!workshop.hidden[a.id]){
   const start=RANK_START.find(x=>x.skill===a.skill);
-  return {text:SKILL[a.skill].name+'の通常エリアでタイピング採取を続けよう。1回の採取につき0.05%で秘境が解放されます。どの通常エリアでもOK。',tab:'gather',actions:[rankAction(start.name+'へ移動',()=>rankSelectArea(start))]};
+  return {text:SKILL[a.skill].name+'の通常エリアでタイピング採取を続けよう。1回の採取につき0.05%で秘境が解放されます。どの通常エリアでもOK。',tab:'gather',actions:[rankAction(start.name+'へ移動',()=>rankSelectArea(start),{type:'oldArea',area:start.id})]};
  }
  if(areaReason(a)){
   const lv=a.tier===1?8:20,n=a.tier;
   if(gearPassiveSummary(a.skill).highestRank<n)return rankRecipeGuide(rankTool(SKILL[a.skill],n),'入場に必要な道具を先に製作しよう。');
   return rankSkillGuide(SKILL[a.skill],lv);
  }
- return {text:rankAreaTitle(a)+'でタイピング採取しよう。',tab:'gather',actions:[rankAction(a.name+'へ移動',()=>rankSelectArea(a))]};
+ return {text:rankAreaTitle(a)+'でタイピング採取しよう。',tab:'gather',actions:[rankAction(a.name+'へ移動',()=>rankSelectArea(a),{type:'oldArea',area:a.id})]};
 }
 function rankSkillGuide(s,lv){
  const a=RANK_NORMAL.filter(a=>a.skill===s.id&&!areaReason(a)).sort((a,b)=>b.tier-a.tier)[0];
- return {text:s.name+' Lv.'+wsLv(s.id).level+' → Lv.'+lv+'。同技能のエリアで文字を打つと経験値が増えます。',tab:'gather',actions:[rankAction(a.name+'へ移動',()=>rankSelectArea(a))]};
+ return {text:s.name+' Lv.'+wsLv(s.id).level+' → Lv.'+lv+'。同技能のエリアで文字を打つと経験値が増えます。',tab:'gather',actions:[rankAction(a.name+'へ移動',()=>rankSelectArea(a),{type:'oldArea',area:a.id})]};
 }
 function rankMaterialGuide(m,q=0,n=1,kind='mat'){
  const a=AREA[m.area];
  if(areaReason(a))return rankAreaGuide(a);
  if(m.research&&!facilityLevel('research'))return rankFacilityGuide(FAC.research);
  const name=rankMatTitle(m)+' ['+QN[q]+']';
- return {text:rankAreaTitle(a)+'で '+name+' を集めよう。'+(kind==='museum'?'集めたら博物館で1個寄贈。':kind==='research'?'通常品質を素材研究で1個提供。':''),tab:kind==='museum'?'museum':kind==='research'?'research':'gather',filter:a.id,req:[materialNeed(m.id,n,q)],actions:[rankExtra(kind,m.id,q,n),rankAction(a.name+'へ移動',()=>rankSelectArea(a))]};
+ return {text:rankAreaTitle(a)+'で '+name+' を集めよう。'+(kind==='museum'?'集めたら博物館で1個寄贈。':kind==='research'?'通常品質を素材研究で1個提供。':''),tab:kind==='museum'?'museum':kind==='research'?'research':'gather',filter:a.id,req:[materialNeed(m.id,n,q)],actions:[rankExtra(kind,m.id,q,n),rankAction(a.name+'へ移動',()=>rankSelectArea(a),{type:'oldArea',area:a.id})]};
 }
 function rankNeedGuide(req){
  // Meta goals use the existing material planner, including recursive processed needs.
@@ -1774,8 +1877,8 @@ function rankDeliveryGuide(c){
 }
 function rankPetGuide(p,lv=1){
  const a=AREA[p.area];if(areaReason(a))return rankAreaGuide(a);
- if(!workshop.pets[p.id])return {text:rankAreaTitle(a)+'で採取して未発見のペットを迎えよう。採取ごとの抽選確率 '+percent(p.odds)+'（基本値）。',tab:'pets',actions:[rankAction(a.name+'へ移動',()=>rankSelectArea(a))]};
- return {text:p.icon+' '+p.name+'（Lv.'+petLevel(p.id)+'）を育成対象に指定し、採取で Lv.'+lv+' へ。採取1回につき1 XP、同じペット発見時+30 XP。',tab:'pets',actions:workshop.petEquipped===p.id?[]:[rankAction('このペットを育成する',()=>{workshop.petEquipped=p.id;finishWs(p.name+'の育成を開始！')})]};
+ if(!workshop.pets[p.id])return {text:rankAreaTitle(a)+'で採取して未発見のペットを迎えよう。採取ごとの抽選確率 '+percent(p.odds)+'（基本値）。',tab:'pets',actions:[rankAction(a.name+'へ移動',()=>rankSelectArea(a),{type:'oldArea',area:a.id})]};
+ return {text:p.icon+' '+p.name+'（Lv.'+petLevel(p.id)+'）を育成対象に指定し、採取で Lv.'+lv+' へ。採取1回につき1 XP、同じペット発見時+30 XP。',tab:'pets',auto:{type:'oldArea',area:a.id,pet:p.id},actions:workshop.petEquipped===p.id?[]:[rankAction('このペットを育成する',()=>{workshop.petEquipped=p.id;finishWs(p.name+'の育成を開始！')})]};
 }
 function rankGearUpgradeGuide(r,lv){
  const max=highestKnownGear(r);
@@ -1785,7 +1888,7 @@ function rankGearUpgradeGuide(r,lv){
  const n=Math.max(1,3-(workshop.tools[gearKey(r.id,0)]||0));
  const prepare=canUpgrade===undefined?rankRecipeGuide(r):null;
  const text=r.icon+' '+r.name+'（図鑑最高 +'+max+'）。同じ強化値の装備3個を使って強化。失敗時は1個消費。';
- if(canUpgrade!==undefined)return {text:text+' 今は +'+canUpgrade+' の装備を強化できます。',tab:'equip'};
+ if(canUpgrade!==undefined)return {text:text+' 今は +'+canUpgrade+' の装備を強化できます。',tab:'equip',auto:{type:'upgrade',key:gearKey(r.id,canUpgrade)}};
  if(prepare?.tab!=='craft')return {...prepare,text:text+' 先に：'+prepare.text};
  return {text:text+' 強化用にまず +0 を'+n+'個製作しよう。',tab:'equip',req:r.req,actions:[rankExtra('batch',r.id,0,n)]};
 }
@@ -1821,6 +1924,267 @@ function rankTreasureTask(id,n){return rankScalar(id,'宝物図鑑 '+n+'種類�
 function rankResearchTask(id,title,list,lv){return rankGroup(id,title,list,m=>researchLevel(m)>=lv,m=>rankMaterialGuide(m,0,1,'research'))}
 function rankEnhanceTask(id,lv){return rankScalar(id,'いずれかの装備を +'+lv+' に強化',lv,()=>Math.max(0,...RECIPE.map(highestKnownGear)),()=>rankStrengthGuide(lv))}
 function rankDailyTask(){return rankScalar('daily','デイリースタンプを1つ取得',1,()=>Object.keys(workshop.stamps).length,()=>({text:'今日の3件の採取・加工を達成しよう。連続ログイン不要、いつでも1日分でOK。',tab:'daily',actions:[rankExtra('daily','all')]}))}
+// 専門技能・工房攻略ルーター（実際に確定した文字数だけ進行）。
+const lifeN=n=>Number(n||0).toLocaleString('ja-JP');
+const lifeStock=id=>workshop.life.stock[id]||0;
+const lifeFound=id=>workshop.life.found[id]||0;
+function lifeAge(){let n=0;while(n<6&&LIFE_PROJECTS.filter(p=>p.era===n).every(p=>workshop.life.projects[p.id]))n++;return n}
+function lifeLevel(id){return Math.min(99,1+Math.floor(Math.sqrt((workshop.life.xp[id]||0)/100)))}
+function lifeXpFloor(lv){return (lv-1)**2*100}
+function lifeMastery(n){return n>0?Math.min(99,1+Math.floor(Math.sqrt((n-1)/2))):0}
+function lifeMasteryNeed(lv){return 1+2*(lv-1)**2}
+function lifeToolBonus(skill){return Math.max(0,...LIFE_TOOLS.filter(a=>a.gearFor===skill&&lifeFound(a.id)).map(a=>a.gearGrade*5))}
+function lifeSpiritBonus(id){const a=LIFE[id];return a&&lifeFound(id)?Math.min(10,a.tier+1+Math.floor(lifeSpiritLevel(id)/10)):0}
+function lifeSpiritLevel(id){return lifeFound(id)?Math.min(99,1+Math.floor(Math.sqrt((workshop.life.spiritXp[id]||0)/100))):0}
+function oldCraftCount(r){return Math.max(workshop.life.craftCounts[r.id]||0,rankGear(r)?1:0)}
+function lifeName(n){return n.kind==='life'?LIFE[n.id].name:needName(n)}
+function lifeHave(n){return n.kind==='life'?lifeStock(n.id):needHave(n)}
+function lifeReqTotals(req){
+ const m=new Map();for(const n of req){const k=n.kind+':'+(n.id||'')+':'+(n.q||0),old=m.get(k);m.set(k,{...n,n:(old?.n||0)+n.n})}
+ return [...m.values()];
+}
+function lifeHas(req){return lifeReqTotals(req).every(n=>lifeHave(n)>=n.n)}
+function lifeSpend(req){
+ const all=lifeReqTotals(req);if(!lifeHas(all))return false;
+ if(!spendNeeds(all.filter(n=>n.kind!=='life')))return false;
+ for(const n of all.filter(n=>n.kind==='life')){workshop.life.stock[n.id]-=n.n;if(!workshop.life.stock[n.id])delete workshop.life.stock[n.id]}
+ return true;
+}
+function lifeReqList(req){
+ const root=wsEl('div','','ws-needs');
+ for(const n of lifeReqTotals(req)){const have=lifeHave(n);root.append(wsEl('div',lifeName(n)+'　'+lifeN(have)+' / '+lifeN(n.n),'ws-need '+(have>=n.n?'enough':'short')))}
+ return root;
+}
+function lifeUnlocked(a){return lifeAge()>=a.tier&&lifeLevel(a.skill)>=a.level}
+function lifeLock(a){return lifeAge()<a.tier?'文明 '+LIFE_AGES[a.tier]+' で解放':lifeLevel(a.skill)<a.level?LIFE_SK[a.skill].name+' Lv.'+a.level+' で解放':''}
+function lifeGoalDone(g){return !g||g.kind==='item'?(!g||lifeFound(g.id)>=g.target):g.kind==='project'?!!workshop.life.projects[g.id]:(workshop.life.orders[g.id]||0)>=g.target}
+function lifeSetGoal(goal){
+ if(!goal)return;
+ workshop.life.autoRank=false;workshop.life.goal={...goal};clearGoal();if(workshop.mode==='process')workshop.mode='question';
+ automationPending=null;wsToast='🎯 専門目標：'+lifeGoalName(goal);saveWorkshop();renderWorkshop();
+}
+function lifeGoalName(g){if(!g)return '';return (LIFE[g.id]||LIFE_BUILD[g.id])?.name||''}
+function lifeSelectItem(a,n=1){lifeSetGoal({kind:'item',id:a.id,target:clampSum(lifeFound(a.id),n)})}
+function lifeSelectProject(p){lifeSetGoal({kind:'project',id:p.id,target:1})}
+function lifeSelectOrder(p,n=1){lifeSetGoal({kind:'order',id:p.id,target:clampSum(workshop.life.orders[p.id],n)})}
+function lifeStop(){workshop.life.autoRank=false;workshop.life.goal=null;automationPending=null;clearGoal();wsToast='攻略・専門目標を停止しました。';saveWorkshop();renderWorkshop()}
+function stopAutoForManual(){
+ if(workshop.life.autoRank||workshop.life.goal){workshop.life.autoRank=false;workshop.life.goal=null;automationPending=null}
+}
+function startRankDrive(){workshop.life.autoRank=true;workshop.life.goal=null;automationPending=null;clearGoal();if(workshop.mode==='process')workshop.mode='question';wsToast='🏅 ランク攻略モードを開始。正解した文字・問題で進めます。';saveWorkshop();renderWorkshop()}
+function lifeGoalGuide(g,text=''){
+ const a=LIFE[g.id]||LIFE_BUILD[g.id],base=g.kind==='item'?(LIFE_SK[a.skill].name+' Lv.'+a.level+' ＋ 文明 '+LIFE_AGES[a.tier]):LIFE_AGES[a.era]+' の'+(g.kind==='project'?'文明建設':'注文');
+ return {text:(text?text+' ':'')+a.icon+' '+a.name+'。'+base+'。前提・材料の取得からタイピングで進行します。',tab:'life',filter:g.kind==='item'?a.skill:g.kind==='project'?'civil':'orders',lifeReq:a.req,auto:{type:'lifeGoal',goal:g},actions:[rankAction('専門目標をセット',()=>lifeSetGoal(g),{type:'lifeGoal',goal:g})]};
+}
+function lifeItemGuide(a,n=1){return lifeGoalGuide({kind:'item',id:a.id,target:clampSum(lifeFound(a.id),n)})}
+function lifeTrainingItem(s){return LIFE_ITEMS.filter(a=>a.skill===s&&lifeUnlocked(a)).sort((a,b)=>a.tier-b.tier||a.req.length-b.req.length||a.chars-b.chars)[0]}
+function lifeTrainingGuide(s,lv){const a=lifeTrainingItem(s.id);const n=Math.max(1,Math.ceil((lifeXpFloor(lv)-(workshop.life.xp[s.id]||0))/a.chars));return lifeGoalGuide({kind:'item',id:a.id,target:clampSum(lifeFound(a.id),Math.min(n,10000))},s.name+' Lv.'+lifeLevel(s.id)+' → Lv.'+lv+'。') }
+function lifeNextProject(){return LIFE_PROJECTS.find(p=>p.era===lifeAge()&&!workshop.life.projects[p.id])}
+function lifeAgeGuide(age){const p=lifeNextProject();return p?lifeGoalGuide({kind:'project',id:p.id,target:1},'文明を「'+LIFE_AGES[age]+'」へ。'): {text:'文明の全建設完了！',tab:'life'}}
+function lifeOrderGuide(p){return lifeGoalGuide({kind:'order',id:p.id,target:clampSum(workshop.life.orders[p.id],1)})}
+function lifeSpiritGuide(a,lv){
+ if(!lifeFound(a.id))return lifeItemGuide(a);
+ const act={type:'spirit',id:a.id};
+ return {text:a.name+' Lv.'+lifeSpiritLevel(a.id)+' → Lv.'+lv+'。育成対象に選び、タイピングで経験値を貯める。',tab:'life',filter:'spirits',auto:act,actions:[rankAction('育成対象にする',()=>{workshop.life.spirit=a.id;saveWorkshop();renderWorkshop()},act)]}
+}
+function actFromGuide(g){return g?.auto||g?.actions?.find(a=>a.auto)?.auto||{type:'read'}}
+function newWork(type,label,fields={}){return {type,label,...fields}}
+function safeAutoNeeds(req){return req.every(n=>n.kind==='life'||n.kind==='seal'||n.kind==='processed'&&n.id!=='refinedcore'||n.kind==='mat'&&(n.q||0)===0&&MAT[n.id]?.index<3)}
+function preciousRecipe(r){return !safeAutoNeeds(r.req)}
+let automationPending=null,automationExecuting=false;
+function consumeConfirm(message){return automationExecuting||confirm(message)}
+function resolveGuide(g,depth=0){return resolveAutomation(actFromGuide(g),depth+1)}
+function resolveLifeNeed(n,depth){
+ if(n.kind==='life')return resolveLifeItem(LIFE[n.id],depth+1);
+ if(n.kind==='mat')return resolveGuide(rankMaterialGuide(MAT[n.id],n.q||0,n.n),depth+1);
+ if(n.kind==='processed')return resolveGuide(rankProcessGuide(PROC[n.id],n.n),depth+1);
+ return resolveGuide(rankNeedGuide([n]),depth+1);
+}
+function resolveLifeItem(a,depth=0){
+ if(!a||depth>48)return newWork('read','前提の設定を確認してください');
+ if(lifeAge()<a.tier){const p=lifeNextProject();return p?resolveLifeBuilding(p,depth+1):newWork('read','文明の条件を確認')}
+ if(lifeLevel(a.skill)<a.level){const b=lifeTrainingItem(a.skill);return b?resolveLifeItem(b,depth+1):newWork('read','下位技能から育成')}
+ const n=lifeReqTotals(a.req).find(n=>lifeHave(n)<n.n);
+ if(n)return resolveLifeNeed(n,depth+1);
+ return newWork('lifeItem',a.icon+' '+a.name,{item:a,req:a.req,cost:a.chars});
+}
+function resolveLifeBuilding(p,depth=0){
+ if(!p||depth>48)return newWork('read','文明の条件を確認');
+ if(lifeAge()<p.era){const next=lifeNextProject();return next?resolveLifeBuilding(next,depth+1):newWork('read','文明の条件を確認')}
+ const n=lifeReqTotals(p.req).find(n=>lifeHave(n)<n.n);
+ if(n)return resolveLifeNeed(n,depth+1);
+ return newWork(p.seals?'lifeOrder':'lifeProject',p.icon+' '+p.name,{item:p,req:p.req,cost:p.chars});
+}
+function resolveLifeGoal(g,depth=0){
+ if(!g||lifeGoalDone(g))return newWork('read','専門目標を達成！');
+ return g.kind==='item'?resolveLifeItem(LIFE[g.id],depth+1):resolveLifeBuilding(LIFE_BUILD[g.id],depth+1);
+}
+function autoLegacyGoal(d){
+ if(d.type==='contract')return contractGoal(CONTRACT_BY_ID[d.id],1);
+ const g=sanitizeExtraGoal({kind:d.kind,id:d.id,q:d.q||0,count:(['batch','bulk'].includes(d.kind)?1:Math.max(1,Math.min(10000,d.n||1))),date:localDate()});
+ return g?extraGoalObject(g):null;
+}
+function applyAutoLegacy(r){
+ if(!r){clearGoal();return}
+ workshop.extraGoal=r.extra?{...r.extra}:null;
+ workshop.targetRecipe=isDeliveryGoal(r)||r.extra?'':r.id;
+ workshop.targetContract=isDeliveryGoal(r)?r.id:'';
+ workshop.targetContractCount=isDeliveryGoal(r)?r.goalCount:1;
+ workshop.targetAuto=true;if(workshop.mode==='process')workshop.mode='question';
+}
+function resolveOldGoal(d,depth){
+ const r=autoLegacyGoal(d);if(!r)return newWork('read','目標の前提を確認');
+ const plan=planGoal(r),g=r.extra;
+ // 再帰的な加工前提・入場条件も先に解決する。素材の代替消費はしない。
+ if(isDeliveryGoal(r)&&areaReason(AREA[r.area]))return resolveGuide(rankAreaGuide(AREA[r.area]),depth+1);
+ if(g?.kind==='batch'){
+  const recipe=RECIPES[g.id];
+  if(!recipeVisible(recipe)||craftLevel(recipe.skill).level<recipe.needLv||recipe.facility&&!facilityLevel(recipe.facility))return resolveGuide(rankRecipeGuide(recipe),depth+1);
+ }
+ if(plan.other.length){const guide=rankNeedGuide(plan.other);if(guide)return resolveGuide(guide,depth+1)}
+ const blocked=plan.raw.find(n=>n.block);
+ if(blocked)return resolveGuide(rankMaterialGuide(blocked.m,blocked.q,blocked.n),depth+1);
+ const locked=plan.processing.find(({p})=>procLevel(p.skill).level<p.level||p.facility&&!facilityLevel(p.facility));
+ if(locked)return resolveGuide(rankProcessGuide(locked.p),depth+1);
+ if(!plan.materialsReady){
+  const next=goalDestination(plan);
+  if(next)return newWork('oldGather',goalAreaName(next.m)+'：'+needName(next)+' あと'+lifeN(next.left)+'個',{area:next.area,goal:r});
+  const p=readyGoalProcessing(plan);
+  if(p)return newWork('oldProcess','加工：'+p.p.name,{p:p.p,req:p.p.req,goal:r,manual:!safeAutoNeeds(p.p.req)});
+  return newWork('read','未達成の素材・加工条件を確認',{goal:r});
+ }
+ if(isDeliveryGoal(r))return newWork('oldManual','依頼納品：'+r.name,{goal:r,req:CONTRACT_BY_ID[r.id].req,run:()=>deliverContract(r.id)});
+ if(g&&extraManual(g.kind)){
+  let req=r.req,run=()=>performExtraGoal(g);
+  return newWork('oldManual',extraReadyLabel(r)+'：'+r.name,{goal:r,req,run});
+ }
+ if(g?.kind==='mat')return newWork('oldGather',MAT[g.id].name+'の採取を続ける',{area:MAT[g.id].area,goal:r});
+ if(g?.kind==='proc'){
+  const p=PROC[g.id];if(!unmetProcess(p))return newWork('oldProcess','加工：'+p.name,{p,req:p.req,goal:r,manual:!safeAutoNeeds(p.req)});
+  const n=p.req.find(n=>needHave(n)<n.n);if(n)return resolveLifeNeed(n,depth+1);
+ }
+ return newWork('read',r.name,{goal:r});
+}
+function resolveAutomation(d,depth=0){
+ if(!d||depth>48)return newWork('read','前提条件を確認');
+ if(d.type==='lifeGoal')return resolveLifeGoal(d.goal,depth+1);
+ if(d.type==='oldGoal'||d.type==='contract')return resolveOldGoal(d,depth+1);
+ if(d.type==='oldArea'){
+  const a=AREA[d.area];if(!a)return newWork('read','採取エリアを選択');
+  if(areaReason(a))return resolveGuide(rankAreaGuide(a),depth+1);
+  return newWork('oldGather',rankAreaTitle(a)+' で採取',{area:a.id,pet:d.pet});
+ }
+ if(d.type==='spirit'){
+  const a=LIFE[d.id];if(!lifeFound(d.id))return resolveLifeItem(a,depth+1);
+  const work=resolveLifeItem(lifeTrainingItem('forage'),depth+1);return {...work,spirit:d.id};
+ }
+ if(d.type==='upgrade'){
+  const g=parseGear(d.key);if(!g)return newWork('read','強化装備を確認');
+  return newWork('oldManual','強化：'+g.r.name+' +'+g.lv+' → +'+(g.lv+1),{req:[],manual:g.lv>=3||preciousRecipe(g.r),detail:'同じ強化値の装備3個を使用。失敗時は1個失います。',run:()=>upgradeTool(d.key)});
+ }
+ return newWork('read','小説のタイピングを続けよう');
+}
+function automationWork(){
+ if(workshop.life.autoRank){const snap=rankSnapshot();return snap.next?resolveGuide(snap.next.guide()):null}
+ if(workshop.life.goal&&!lifeGoalDone(workshop.life.goal))return resolveLifeGoal(workshop.life.goal);
+ return null;
+}
+function workNeedsConfirm(w){
+ return !!w&&(w.type==='oldManual'||w.type==='oldProcess'||w.type.startsWith('life'))&&(w.manual||!safeAutoNeeds(w.req||[])||(!workshop.life.autoNormal&&w.type==='oldManual'));
+}
+function protectedWorkText(w){
+ const req=(w.req||[]).map(n=>lifeName(n)+' ×'+lifeN(n.n)).join('、');
+ return w.label+'。'+(req?'消費：'+req+'。':'')+(w.detail||'');
+}
+function rankCountTyping(chars){
+ typingSession.chars=clampSum(typingSession.chars,chars);typingSession.questions=clampSum(typingSession.questions,1);
+ const bid=activeId,bs=workshop.bookStats[bid]||(workshop.bookStats[bid]={rolls:0,chars:0,processed:0,title:catalogue.find(c=>c.id===bid)?.title||bid});bs.chars=clampSum(bs.chars,chars);
+}
+function lifeCountResult(a){
+ const vals=typingSession.lifeResults||(typingSession.lifeResults={});vals[a.id]=clampSum(vals[a.id],1);
+}
+function lifeExecuteOne(w){
+ const a=w.item;if(!lifeHas(a.req)||w.type==='lifeItem'&&!lifeUnlocked(a)||w.type==='lifeProject'&&(workshop.life.projects[a.id]||lifeAge()<a.era)||w.type==='lifeOrder'&&lifeAge()<a.era)return false;
+ if(!lifeSpend(a.req))return false;
+ if(w.type==='lifeItem'){
+  workshop.life.stock[a.id]=clampSum(lifeStock(a.id),1);workshop.life.found[a.id]=clampSum(lifeFound(a.id),1);
+  const bonus=lifeSpiritBonus(workshop.life.spirit)+lifeToolBonus(a.skill)+Math.floor(lifeMastery(lifeFound(a.id))/10);
+  workshop.life.xp[a.skill]=clampSum(workshop.life.xp[a.skill],a.chars+Math.floor(a.chars*bonus/100));
+ }else if(w.type==='lifeProject'){workshop.life.projects[a.id]=true}
+ else {workshop.life.orders[a.id]=clampSum(workshop.life.orders[a.id],1);workshop.seals=clampSum(workshop.seals,a.seals)}
+ workshop.life.actions=clampSum(workshop.life.actions,1);lifeCountResult(a);return true;
+}
+function finishLifeGoal(){
+ if(workshop.life.goal&&lifeGoalDone(workshop.life.goal)){workshop.life.goal=null;wsToast+=' ／ 🎉 専門目標達成！'}
+}
+function executeLifeTyping(w,chars){
+ rankCountTyping(chars);clearGoal();if(workshop.mode==='process')workshop.mode='question';
+ if(w.spirit)workshop.life.spirit=w.spirit;
+ const a=w.item,carry=workshop.life.carry,n0=carry[a.id]||0;let budget=n0+chars,num=0,age=lifeAge();
+ workshop.life.chars=clampSum(workshop.life.chars,chars);
+ // Spend only complete actions. Do not overproduce a finished custom goal or a completed project.
+ while(budget>=w.cost&&num<200&&lifeHas(a.req)){
+  if(!lifeExecuteOne(w))break;num++;budget-=w.cost;
+  if(w.type==='lifeProject'||workshop.life.goal&&lifeGoalDone(workshop.life.goal)||w.type==='lifeOrder')break;
+  // Rank routing re-evaluates on the next confirmed question; cap work to one item if the condition is now fulfilled.
+  if(workshop.life.autoRank&&num>=200)break;
+ }
+ carry[a.id]=Math.max(0,Math.min(w.cost-1,budget));
+ wsToast=w.label+(num?' ×'+num+' 完了！':' '+lifeN(carry[a.id])+' / '+lifeN(w.cost)+'文字');
+ if(lifeAge()>age)wsToast+=' ／ 🎉 文明発展：'+LIFE_AGES[lifeAge()];
+ finishLifeGoal();workshop.lastEvent=wsToast;workshop.rareHit=false;saveWorkshop();renderWorkshop(true);
+}
+function executeLegacyFallback(chars,w){
+ // No protected item is consumed while waiting. Ordinary gathering still works.
+ if(w?.goal)applyAutoLegacy(w.goal);else if(workshop.life.autoRank||workshop.life.goal)clearGoal();
+ workshop.targetAuto=false;if(workshop.mode==='process')workshop.mode='question';
+ if(w?.area&&!areaReason(AREA[w.area]))workshop.area=w.area;
+ if(w?.pet&&workshop.pets[w.pet])workshop.petEquipped=w.pet;
+ legacyGatherAfterTyping(chars);
+}
+function executeOldProcess(w,chars){
+ if(w.goal)applyAutoLegacy(w.goal);
+ rankCountTyping(chars);
+ if(processOne(w.p,false)){
+  const bs=workshop.bookStats[activeId];bs.processed=clampSum(bs.processed,1);recordTypingProduct(w.p);
+  wsToast='⚒️ '+w.p.name+' ×1 タイピング加工！';workshop.lastEvent=wsToast;saveWorkshop();renderWorkshop(true);
+ }else{wsToast='加工材料を再確認してください。';saveWorkshop();renderWorkshop(true)}
+}
+function executeAutoManual(w,chars=0){
+ if(w.goal)applyAutoLegacy(w.goal);if(chars)rankCountTyping(chars);
+ automationExecuting=true;
+ try{if(w.type==='oldManual')w.run();else if(w.type==='oldProcess'){if(processOne(w.p,false)){recordTypingProduct(w.p);wsToast='⚒️ '+w.p.name+' ×1 加工！';saveWorkshop();renderWorkshop(true)}}}
+ finally{automationExecuting=false}
+}
+function approveAutomation(){
+ const w=automationWork();
+ if(!w||!workNeedsConfirm(w))return renderWorkshop();
+ if(!confirm(protectedWorkText(w)+'\n\nこの1回を実行しますか？'))return;
+ automationPending=null;
+ // This button authorizes this exact prepared legacy action only; subsequent actions are checked again.
+ if(w.type==='oldManual'||w.type==='oldProcess')executeAutoManual(w);
+ else if(w.type.startsWith('life')&&(workshop.life.carry[w.item.id]||0)>=w.cost-1){
+  if(lifeExecuteOne(w)){workshop.life.carry[w.item.id]=0;wsToast=w.label+' 完了！';finishLifeGoal();saveWorkshop();renderWorkshop(true)}
+ }else renderWorkshop();
+}
+function gatherAfterTyping(chars){
+ const auto=workshop.life.autoRank||!!workshop.life.goal;
+ const w=auto?automationWork():null;
+ if(w?.spirit&&lifeFound(w.spirit))workshop.life.spirit=w.spirit;
+ const spirit=workshop.life.spirit;
+ if(spirit&&lifeFound(spirit))workshop.life.spiritXp[spirit]=clampSum(workshop.life.spiritXp[spirit],chars);
+ // Auto is opt-in; manual usage remains unchanged.
+ if(!auto){automationPending=null;return legacyGatherAfterTyping(chars)}
+ if(!w){if(workshop.life.goal)workshop.life.goal=null;if(workshop.life.autoRank)workshop.life.autoRank=false;clearGoal();return legacyGatherAfterTyping(chars)}
+ if(workNeedsConfirm(w)){automationPending=w.label;return executeLegacyFallback(chars,w)}
+ automationPending=null;
+ if(w.type==='oldGather'){if(w.goal)applyAutoLegacy(w.goal);else clearGoal();if(w.pet&&workshop.pets[w.pet])workshop.petEquipped=w.pet;if(w.area&&!areaReason(AREA[w.area]))workshop.area=w.area;if(workshop.mode==='process')workshop.mode='question';return legacyGatherAfterTyping(chars)}
+ if(w.type==='oldProcess')return executeOldProcess(w,chars);
+ if(w.type==='oldManual')return executeAutoManual(w,chars);
+ if(w.type.startsWith('life'))return executeLifeTyping(w,chars);
+ return executeLegacyFallback(chars,w);
+}
+
 const RANK_STAGES=[
  {rank:'E',name:'駆け出し',tasks:[
   rankScalar('chars','小説を250文字タイピング',250,()=>rewardState.xp,()=>({text:'いつも通り小説を正解して進めよう。確定記録の文字数を使います。',tab:'books'})),
@@ -1920,6 +2284,192 @@ const RANK_EXTRA=[
  rankScalar('maxstrength','強化熟練を最大（10万回）',100000,()=>workshop.strengthAttempts,()=>rankStrengthGuide(5)),
  rankScalar('maxvillage','村を最大 Lv.10,000 に育成',10000,()=>villageLevel(),()=>rankVillageTask('unused',10000).guide())
 ];
+// 新旧コンテンツを一つの攻略順に統合する。
+const LIFE_GATHERS=LIFE_SKILLS.slice(0,4), LIFE_CRAFTS=LIFE_SKILLS.slice(4);
+const lifeTier=t=>LIFE_ITEMS.filter(a=>a.tier===t&&!a.gearFor);
+const lifeSkillTask=(id,lv,list=LIFE_SKILLS)=>rankGroup(id,'専門技能'+list.length+'種を Lv.'+lv,list,s=>lifeLevel(s.id)>=lv,s=>lifeTrainingGuide(s,lv));
+const lifeDiscoverTask=(id,title,list)=>rankGroup(id,title,list,a=>lifeFound(a.id)>0,lifeItemGuide);
+const lifeAgeTask=(id,n)=>rankScalar(id,'文明：'+LIFE_AGES[n]+' へ発展',n,lifeAge,()=>lifeAgeGuide(n));
+const lifeOrderTask=(id,title,list)=>rankGroup(id,title,list,o=>!!workshop.life.orders[o.id],lifeOrderGuide);
+const lifeSpiritTask=(id,title,list,lv)=>rankGroup(id,title,list,a=>lifeFound(a.id)>0&&lifeSpiritLevel(a.id)>=lv,a=>lifeSpiritGuide(a,lv));
+const newMasteryTask=(id,title,list,lv)=>rankGroup(id,title,list,a=>lifeMastery(lifeFound(a.id))>=lv,a=>lifeItemGuide(a,Math.max(1,lifeMasteryNeed(lv)-lifeFound(a.id))));
+const lifeMasteryBySkill=(id,lv)=>rankGroup(id,'専門技能ごとに1品の熟練度 Lv.'+lv,LIFE_SKILLS,s=>LIFE_ITEMS.some(a=>a.skill===s.id&&lifeMastery(lifeFound(a.id))>=lv),s=>{const a=LIFE_ITEMS.filter(a=>a.skill===s.id&&lifeUnlocked(a)).sort((a,b)=>lifeFound(b.id)-lifeFound(a.id)||a.chars-b.chars)[0];return lifeItemGuide(a,Math.max(1,lifeMasteryNeed(lv)-lifeFound(a.id)))});
+const pickBasic=s=>LIFE[lid(s,0,0)];
+const insertRank=(rank,index,tasks)=>RANK_STAGES.find(s=>s.rank===rank).tasks.splice(index,0,...tasks);
+insertRank('E',2,[
+ lifeDiscoverTask('life-intro-gather','専門採取4技能で最初の素材を入手',LIFE_GATHERS.map(s=>pickBasic(s.id))),
+ lifeDiscoverTask('life-intro-craft','織物・工芸・保存食を1品ずつ作る',['weave','handicraft','preserve'].map(pickBasic))
+]);
+insertRank('D',3,[
+ lifeSkillTask('life-gather4',4,LIFE_GATHERS),
+ lifeAgeTask('life-age1',1),
+ lifeOrderTask('life-basicorders','初級注文6種類を完了',LIFE_ORDERS.filter(p=>p.era===0)),
+ lifeDiscoverTask('life-tier0','初級専門アイテム40種類を発見',lifeTier(0)),
+ lifeDiscoverTask('life-tools1','初級専門専用道具12種類を製作',LIFE_TOOLS.filter(a=>a.gearGrade===1))
+]);
+insertRank('C',3,[
+ lifeSkillTask('life-all4',4),
+ lifeAgeTask('life-age2',2),
+ lifeDiscoverTask('life-explore0','初級探索調査3地域を完了',LIFE_ITEMS.filter(a=>a.skill==='expedition'&&a.tier===0)),
+ lifeSpiritTask('life-spirit5','若葉の精霊を Lv.5 に育成',[pickBasic('summon')],5),
+ lifeMasteryBySkill('life-mastery5',5)
+]);
+insertRank('B',4,[
+ lifeSkillTask('life-all10',10),
+ lifeDiscoverTask('life-tier1','中級専門アイテム40種類を発見',lifeTier(1)),
+ lifeOrderTask('life-midorders','中級注文6種類を完了',LIFE_ORDERS.filter(p=>p.era===1)),
+ lifeAgeTask('life-age3',3)
+]);
+insertRank('A',4,[
+ lifeSkillTask('life-all18',18),
+ lifeDiscoverTask('life-tier2','上級専門アイテム40種類を発見',lifeTier(2)),
+ lifeOrderTask('life-upperorders','上級注文6種類を完了',LIFE_ORDERS.filter(p=>p.era===2)),
+ lifeAgeTask('life-age4',4)
+]);
+insertRank('S',3,[
+ lifeSkillTask('life-all30',30),
+ lifeDiscoverTask('life-tier3','特級専門アイテム40種類を発見',lifeTier(3)),
+ lifeOrderTask('life-specialorders','特級注文6種類を完了',LIFE_ORDERS.filter(p=>p.era===3)),
+ lifeAgeTask('life-age5',5),
+ lifeMasteryBySkill('life-mastery10',10),
+ lifeDiscoverTask('life-tools2','中級専門専用道具12種類を製作',LIFE_TOOLS.filter(a=>a.gearGrade===2))
+]);
+insertRank('SS',3,[
+ lifeAgeTask('life-age6',6),
+ lifeDiscoverTask('life-tier4','星級専門アイテム40種類を発見',lifeTier(4)),
+ lifeOrderTask('life-starorders','星級注文6種類を完了',LIFE_ORDERS.filter(p=>p.era===4)),
+ lifeSkillTask('life-all40',40),
+ lifeDiscoverTask('life-tools3','最高級専門専用道具12種類を製作',LIFE_TOOLS.filter(a=>a.gearGrade===3)),
+ lifeSpiritTask('life-spirits10','精霊15種を Lv.10 に育成',LIFE_SPIRITS,10)
+]);
+insertRank('SSS',2,[
+ lifeSkillTask('life-all60',60),
+ lifeMasteryBySkill('life-mastery20',20),
+ newMasteryTask('life-master-all10','全専門アイテム'+LIFE_ITEMS.length+'種の熟練度 Lv.10',LIFE_ITEMS,10),
+ lifeSpiritTask('life-allspirits20','精霊15種を Lv.20 に育成',LIFE_SPIRITS,20)
+]);
+RANK_EXTRA.push(
+ lifeSkillTask('life-all99',99),
+ newMasteryTask('life-master-all99','全専門アイテム'+LIFE_ITEMS.length+'種の熟練度 Lv.99',LIFE_ITEMS,99),
+ rankGroup('life-oldmat99','既存全素材の熟練度 Lv.99',MATERIALS,m=>lifeMastery(matFound(m.id))>=99,m=>rankMaterialGuide(m,0,Math.max(1,Math.min(10000,ownedMat(m.id,0)+lifeMasteryNeed(99)-matFound(m.id))))),
+ rankGroup('life-oldproc99','既存全加工品の熟練度 Lv.99',PROCESS,p=>lifeMastery(workshop.procFound[p.id]||0)>=99,p=>rankProcessGuide(p,Math.min(10000,(workshop.processed[p.id]||0)+lifeMasteryNeed(99)-(workshop.procFound[p.id]||0)))),
+ rankGroup('life-oldgear99','既存全装備の製作熟練度 Lv.99',RECIPE,r=>lifeMastery(oldCraftCount(r))>=99,r=>rankRecipeGuide(r)),
+ lifeSpiritTask('life-spirits99','全精霊15種を Lv.99 に育成',LIFE_SPIRITS,99)
+);
+let lifePage='skills',lifeSkillFilter='forage',lifeTierFilter='all',lifeSearch='',lifeBookFilter='new',lifeBookPage=0;
+const lifePages=[['skills','専門技能'],['book','倉庫・熟練'],['civil','文明発展'],['orders','専門注文'],['spirits','精霊育成'],['gear','専門道具'],['completion','総合達成率']];
+function lifeMeter(parent,n,next,desc=''){
+ parent.append(wsProgress({within:Math.min(n,next),need:Math.max(1,next)}));if(desc)parent.append(wsEl('div',desc,'mini'));
+}
+function renderAutoPanel(root){
+ const active=workshop.life.autoRank,custom=!!workshop.life.goal;const work=active||custom?automationWork():null;
+ const box=wsBox(root,'🏅 ワンボタン攻略',active?'攻略モード ON：次の条件へ自動でつなぎます。':custom?'専門目標を進行中。ランク攻略に切り替えることもできます。':'昇格条件を順番に進めます。採取先・工程・通常素材の製作や納品をタイピングに合わせて実行。');
+ box.classList.add('life-auto-box');
+ if(active||custom){
+  if(custom){const g=workshop.life.goal,desc=g.kind==='item'?lifeN(lifeFound(g.id))+' / '+lifeN(g.target)+' 累計':g.kind==='order'?lifeN(workshop.life.orders[g.id])+' / '+lifeN(g.target)+' 件':'建設目標';box.append(wsEl('div','🎯 '+lifeGoalName(g)+' · '+desc,'mini'))}
+  box.append(wsEl('strong',(workNeedsConfirm(work)?'確認待ち：':'次の作業：')+(work?.label||'目標達成！'),'life-next'));
+  if(work?.cost)lifeMeter(box,workshop.life.carry[work.item.id]||0,work.cost,lifeN(workshop.life.carry[work.item.id])+' / '+work.cost+' 確定文字');
+  if(workNeedsConfirm(work))box.append(wsEl('div',protectedWorkText(work),'mini'),wsButton('消費を確認して実行',approveAutomation));
+  if(custom)box.append(wsButton('ランク攻略を開始',startRankDrive));
+  box.append(wsButton('攻略・目標を停止',lifeStop,false,true));
+ }else box.append(wsButton('▶ ランク攻略を開始',startRankDrive));
+ box.append(wsEl('p','正解を確定した時だけ進みます。通常素材・工房券は指定された分を使用。希少素材・高品質・高位強化は確認してから実行します。読破などは実際に達成してください。','hint'));
+}
+function updateAutomationHUD(){
+ const root=$('automationTicker'),b=$('automationConfirm');if(!root||!b)return;
+ const g=workshop.life.autoRank||workshop.life.goal;
+ if(!g){root.textContent='';b.hidden=true;return}
+ const w=automationWork();const wait=workNeedsConfirm(w),progress=w?.cost?' '+lifeN(workshop.life.carry[w.item.id]||0)+'/'+w.cost+'字':'';
+ root.textContent=(workshop.life.autoRank?'🏅 攻略中：':'🎯 専門目標：')+(w?.label||'目標達成！')+progress+(wait?' ／ 消費確認待ち':'');
+ root.title=root.textContent;b.hidden=!wait;b.onclick=approveAutomation;
+}
+function renderLife(root){
+ const header=wsBox(root,'🧭  鍛え上げる工房 · '+LIFE_AGES[lifeAge()],LIFE_SKILLS.length+'専門技能 ／ 専門図鑑 '+LIFE_ITEMS.filter(a=>lifeFound(a.id)).length+'/'+LIFE_ITEMS.length+' ／ 文明 '+lifeAge()+'/6');
+ header.append(wsEl('div','技能・熟練度Lv.99。追加素材も作業も確定タイピングのみ。既存の採取・加工品を一部レシピで利用します。','mini'));
+ renderAutoPanel(root);
+ const menu=wsEl('div','','life-tabs');for(const [id,label] of lifePages)menu.append(wsButton(label,()=>{lifePage=id;renderWorkshop()},false,id!==lifePage));root.append(menu);
+ ({skills:renderLifeSkills,book:renderLifeBook,civil:renderLifeCivil,orders:renderLifeOrders,spirits:renderLifeSpirits,gear:renderLifeGear,completion:renderLifeCompletion}[lifePage]||renderLifeSkills)(root)
+}
+function renderLifeSkills(root){
+ const skillRow=wsEl('div','','life-skill-grid');
+ for(const s of LIFE_SKILLS){const b=wsButton(s.icon+' '+s.name+' Lv.'+lifeLevel(s.id),()=>{lifeSkillFilter=s.id;lifeTierFilter='all';renderWorkshop()},false,s.id!==lifeSkillFilter);skillRow.append(b)}root.append(skillRow);
+ const sk=LIFE_SK[lifeSkillFilter],lv=lifeLevel(sk.id),xp=workshop.life.xp[sk.id]||0;
+ const box=wsBox(root,sk.icon+' '+sk.name+' Lv.'+lv+'/99','累計 '+lifeN(xp)+' XP ／ 専用道具XP +'+lifeToolBonus(sk.id)+'%');
+ lifeMeter(box,xp,lv===99?xp:lifeXpFloor(lv+1),lv===99?'最大レベル！':'次のLv.まで '+lifeN(lifeXpFloor(lv+1)-xp)+' XP');
+ box.append(wsLabel('難易度',wsSelect([['all','全段階'],...LIFE_TIERS.map((l,t)=>[String(t),LIFE_AGES[t]+'（Lv.'+l+'）'])],lifeTierFilter,v=>{lifeTierFilter=v;renderWorkshop()})));
+ for(const a of LIFE_ITEMS.filter(a=>a.skill===sk.id&&(lifeTierFilter==='all'||a.tier===Number(lifeTierFilter)))){
+  const n=lifeFound(a.id),ml=lifeMastery(n),row=wsBox(root,(lifeUnlocked(a)?a.icon:'🔒')+' '+a.name,(lifeLock(a)||'確定 '+a.chars+'文字で1個')+' ／ 在庫 '+lifeN(lifeStock(a.id))+' ／ 累計 '+lifeN(n)+' ／ 熟練 Lv.'+ml+'/99');
+  if(a.gearFor)row.append(wsEl('div',LIFE_SK[a.gearFor].name+'の作業XP +'+(a.gearGrade*5)+'%（完成後常時・最高段階のみ）','ok'));if(a.req.length)row.append(lifeReqList(a.req));
+  if(ml<99)lifeMeter(row,n,lifeMasteryNeed(ml+1),'次の熟練 Lv.'+(ml+1)+' まで '+lifeN(lifeMasteryNeed(ml+1)-n)+'個');
+  const bar=wsEl('div','','ws-actions');for(const q of [1,10,100])bar.append(wsButton(q+'個集める',()=>lifeSelectItem(a,q),false,q!==1));
+  if(ml<99)bar.append(wsButton('次の熟練Lv.へ',()=>lifeSelectItem(a,Math.max(1,lifeMasteryNeed(ml+1)-n)),false,true));row.append(bar);
+ }
+}
+function renderLifeBook(root){
+ const header=wsBox(root,'全アイテム個別熟練度 Lv.99','消費しても累計は減りません。既存の装備は旧版に製作総数がないため、過去に製作済みなら最低1個として引き継ぎます。');
+ header.append(wsLabel('分類',wsSelect([['new','専門アイテム'],['mat','既存の採取素材'],['proc','既存の加工品'],['gear','既存の製作装備']],lifeBookFilter,v=>{lifeBookFilter=v;lifeBookPage=0;renderWorkshop()})));
+ const inp=wsEl('input');inp.placeholder='名前で絞り込み';inp.value=lifeSearch;inp.type='search';inp.onchange=()=>{lifeSearch=inp.value.trim();lifeBookPage=0;renderWorkshop()};header.append(inp,wsButton('検索',()=>{lifeSearch=inp.value.trim();lifeBookPage=0;renderWorkshop()},false,true));
+ let rows=lifeBookFilter==='new'?LIFE_ITEMS.map(a=>({id:a.id,name:a.name,icon:a.icon,n:lifeFound(a.id),stock:lifeStock(a.id),go:()=>lifeSelectItem(a,Math.max(1,lifeMasteryNeed(Math.min(99,lifeMastery(lifeFound(a.id))+1))-lifeFound(a.id)))})):
+ lifeBookFilter==='mat'?MATERIALS.filter(m=>!AREA[m.area].hidden||workshop.hidden[m.area]).map(m=>({id:m.id,name:m.name,icon:m.icon,n:matFound(m.id),stock:ownedMat(m.id),go:()=>setExtraGoal('mat',m.id,0,Math.min(10000,ownedMat(m.id,0)+Math.max(1,lifeMasteryNeed(Math.min(99,lifeMastery(matFound(m.id))+1))-matFound(m.id))),true)})):
+ lifeBookFilter==='proc'?PROCESS.map(p=>({id:p.id,name:p.name,icon:p.icon,n:workshop.procFound[p.id]||0,stock:workshop.processed[p.id]||0,go:()=>setExtraGoal('proc',p.id,0,Math.min(10000,(workshop.processed[p.id]||0)+Math.max(1,lifeMasteryNeed(Math.min(99,lifeMastery(workshop.procFound[p.id]||0)+1))-(workshop.procFound[p.id]||0))),true)})):
+ RECIPE.filter(recipeVisible).map(r=>({id:r.id,name:r.name,icon:r.icon,n:oldCraftCount(r),stock:workshop.tools[gearKey(r.id,0)]||0,go:()=>setExtraGoal('batch',r.id,0,Math.min(10000,Math.max(1,lifeMasteryNeed(Math.min(99,lifeMastery(oldCraftCount(r))+1))-oldCraftCount(r))),true)}));
+ rows=rows.filter(r=>!lifeSearch||r.name.includes(lifeSearch));
+ const pages=Math.max(1,Math.ceil(rows.length/24));lifeBookPage=Math.min(lifeBookPage,pages-1);
+ const nav=()=>{const b=wsEl('div','','ws-actions');b.append(wsButton('前へ',()=>{lifeBookPage--;renderWorkshop()},lifeBookPage===0,true),wsEl('span',(lifeBookPage+1)+' / '+pages+'ページ · '+rows.length+'件','mini'),wsButton('次へ',()=>{lifeBookPage++;renderWorkshop()},lifeBookPage>=pages-1,true));return b};
+ root.append(nav());
+ for(const a of rows.slice(lifeBookPage*24,(lifeBookPage+1)*24)){const lv=lifeMastery(a.n),r=wsBox(root,a.icon+' '+a.name+' Lv.'+lv+'/99','累計 '+lifeN(a.n)+' ／ 在庫 '+lifeN(a.stock));if(lv<99){lifeMeter(r,a.n,lifeMasteryNeed(lv+1),'次まで '+lifeN(lifeMasteryNeed(lv+1)-a.n)+'個');r.append(wsButton('次の熟練Lv.を目標',a.go,false,true))}else r.append(wsEl('div','✨ 熟練度最大！','ok'))}
+ if(!rows.length)root.append(wsEl('p','一致するアイテムはありません。','hint'));root.append(nav());
+}
+function renderLifeCivil(root){
+ const age=lifeAge(),top=wsBox(root,'🏛️ '+LIFE_AGES[age]+'（'+age+'/6）','各時代の3つの建設を完成させると、専門技能の新しいアイテムが解放されます。');lifeMeter(top,LIFE_PROJECTS.filter(p=>workshop.life.projects[p.id]).length,LIFE_PROJECTS.length,'建設完了 '+LIFE_PROJECTS.filter(p=>workshop.life.projects[p.id]).length+'/'+LIFE_PROJECTS.length);
+ for(let i=0;i<6;i++){
+  const group=wsEl('details','','ws-box');group.open=i===age;group.append(wsEl('summary',(i<age?'✅ ':i===age?'▶ ':'🔒 ')+LIFE_AGES[i]+' → '+LIFE_AGES[i+1]));
+  for(const p of LIFE_PROJECTS.filter(p=>p.era===i)){const done=!!workshop.life.projects[p.id],v=wsBox(group,(done?'✅ ':'')+p.name,done?'完成！':'必要素材を集め、'+p.chars+'確定文字で建設');if(!done)v.append(lifeReqList(p.req),wsButton('建設目標を開始',()=>lifeSelectProject(p)),wsEl('div','未解放の前提も自動で辿ります。','hint'))}
+  root.append(group);
+ }
+}
+function renderLifeOrders(root){
+ const top=wsBox(root,'📦 専門注文帳','全'+LIFE_ORDERS.length+'種類。繰り返し受注でき、納品で工房券を獲得。必要材料をすべて用意して文字を打つと完了します。');
+ lifeMeter(top,LIFE_ORDERS.filter(p=>workshop.life.orders[p.id]).length,LIFE_ORDERS.length);
+ for(let i=0;i<5;i++){const d=wsEl('details','','ws-box');d.open=i===Math.min(4,lifeAge());d.append(wsEl('summary',LIFE_AGES[i]+' の注文'));
+  for(const p of LIFE_ORDERS.filter(p=>p.era===i)){const r=wsBox(d,p.name,'累計完了 '+lifeN(workshop.life.orders[p.id])+' 件 ／ 工房券 '+p.seals+'枚');r.append(lifeReqList(p.req),wsButton('1件開始',()=>lifeSelectOrder(p)),wsButton('5件開始',()=>lifeSelectOrder(p,5),false,true))}root.append(d)}
+}
+function renderLifeSpirits(root){
+ const s=workshop.life.spirit,top=wsBox(root,'✨ 精霊の育成','召喚レシピを一度完成させると永久に契約。指定した精霊はすべての確定文字で育ち、専門技能の作業XPを、精霊の段階・育成Lv.に応じて少し増やします。');
+ top.append(wsEl('div',s?'育成中：'+LIFE[s].name+' Lv.'+lifeSpiritLevel(s):'育成中：なし','ok'));if(s)top.append(wsButton('育成を休止',()=>{workshop.life.spirit='';saveWorkshop();renderWorkshop()},false,true));
+ for(const a of LIFE_SPIRITS){const owned=lifeFound(a.id),lv=lifeSpiritLevel(a.id),r=wsBox(root,(owned?'✨ ':'❔ ')+a.name,owned?'Lv.'+lv+'/99 ／ 専門技能XP +'+lifeSpiritBonus(a.id)+'%':'未契約／召喚技能 Lv.'+a.level+'で作成');if(owned){if(lv<99)lifeMeter(r,workshop.life.spiritXp[a.id]||0,lifeXpFloor(lv+1),'次のLv.まで '+lifeN(lifeXpFloor(lv+1)-(workshop.life.spiritXp[a.id]||0))+' XP');r.append(wsButton(s===a.id?'育成中':'育成する',()=>{workshop.life.spirit=a.id;saveWorkshop();renderWorkshop()},s===a.id))}else r.append(lifeReqList(a.req),wsButton('契約目標を開始',()=>lifeSelectItem(a)))}
+}
+function renderLifeGear(root){
+ root.append(wsEl('p','12技能それぞれの専用道具を3段階製作。過去に製作した最高段階が常時有効になり、対応技能の作業XPが5・10・15%増えます。装着・消費は不要。','hint'));
+ for(const skill of LIFE_SKILLS){
+  const group=wsBox(root,skill.icon+' '+skill.name+' 専用道具','現在の常時XP効果 +'+lifeToolBonus(skill.id)+'%');
+  for(const a of LIFE_TOOLS.filter(a=>a.gearFor===skill.id)){const done=lifeFound(a.id)>0,row=wsBox(group,(done?'✅ ':'🔧 ')+a.name,(done?'製作記録あり':'未製作')+' ／ XP +'+a.gearGrade*5+'%');if(!done)row.append(lifeReqList(a.req),wsButton('道具の製作目標を開始',()=>lifeSelectItem(a)));else row.append(wsEl('div','図鑑記録で永久解放','ok'))}
+ }
+}
+function renderLifeCompletion(root){
+ const allMastery=[...LIFE_ITEMS.map(a=>lifeFound(a.id)),...MATERIALS.map(m=>matFound(m.id)),...PROCESS.map(p=>workshop.procFound[p.id]||0),...RECIPE.map(oldCraftCount)].map(lifeMastery);
+ const rank=rankSnapshot(),skillVals=[...SKILLS.map(s=>Math.min(99,wsLv(s.id).level)),...SKILLS.map(s=>Math.min(99,craftLevel(s.id).level)),...PROCESS_SKILLS.map(([s])=>Math.min(99,procLevel(s).level)),...LIFE_SKILLS.map(s=>lifeLevel(s.id))];
+ const stats=[
+ ['工房ランク条件',rank.done,rank.total],['技能レベル（Lv.99まで）',skillVals.reduce((a,b)=>a+b,0),skillVals.length*99],
+ ['個別熟練度（Lv.99まで）',allMastery.reduce((a,b)=>a+b,0),allMastery.length*99],
+ ['専門アイテム図鑑',LIFE_ITEMS.filter(a=>lifeFound(a.id)).length,LIFE_ITEMS.length],
+ ['既存素材図鑑',MATERIALS.filter(m=>matFound(m.id)).length,MATERIALS.length],
+ ['既存加工品図鑑',PROCESS.filter(p=>workshop.procFound[p.id]).length,PROCESS.length],
+ ['既存製作装備',RECIPE.filter(r=>rankGear(r)).length,RECIPE.length],
+ ['博物館（既存の3品質）',Object.keys(workshop.museum).length,MATERIAL_KEYS.length],
+ ['文明建築',Object.keys(workshop.life.projects).length,LIFE_PROJECTS.length],
+ ['専門注文初回完了',Object.keys(workshop.life.orders).length,LIFE_ORDERS.length],
+ ['既存ペット発見',PETS.filter(p=>workshop.pets[p.id]).length,PETS.length],
+ ['専門専用道具',LIFE_TOOLS.filter(a=>lifeFound(a.id)).length,LIFE_TOOLS.length],
+ ['精霊契約',LIFE_SPIRITS.filter(a=>lifeFound(a.id)).length,LIFE_SPIRITS.length],
+ ['精霊育成',LIFE_SPIRITS.reduce((n,a)=>n+lifeSpiritLevel(a.id),0),LIFE_SPIRITS.length*99],
+ ['宝物図鑑',TREASURES.filter(t=>rewardState.items[t.id]?.found).length,TREASURES.length],
+ ['既存施設育成',FACILITIES.reduce((n,f)=>n+facilityLevel(f.id),0),FACILITIES.length*20]
+ ];
+ const score=stats.reduce((n,[,a,b])=>n+Math.min(1,a/b),0)/stats.length*100,hero=wsBox(root,'総合達成率 '+score.toFixed(2)+'%','各コンテンツの達成割合を均等に平均。熟練度は今後も育成できます。');
+ lifeMeter(hero,score,100);for(const [name,n,max] of stats){const b=wsBox(root,name,lifeN(n)+' / '+lifeN(max));lifeMeter(b,n,max)}
+}
+
 function rankSnapshot(){
  let changed=false;const evaluate=t=>{
   const count=Math.max(0,Math.min(t.target,Number(t.value())||0));
@@ -1944,13 +2494,14 @@ function renderRank(root){
  const r=rankView||rankSnapshot(),stage=r.stage;
  const hero=wsBox(root,'工房ランク '+r.current+(r.current==='F'?' · 見習い':' · '+RANK_STAGES.find(s=>s.rank===r.current)?.name),r.complete?'最高ランク達成！ ここからは長期コンプリートへの挑戦。':'次の昇格：'+stage.rank+' · '+stage.name+' ／ 全昇格条件 '+r.done+' / '+r.total+' 達成');
  hero.classList.add('rank-hero');
- hero.append(wsProgress({within:r.done,need:r.total}),wsEl('div','タイピング・採取・手動操作の実績で自動判定。達成済みの条件は消費・強化失敗などで戻りません。順番より前に達成した実績も認定します。','mini'));
+ hero.append(wsProgress({within:r.done,need:r.total}),wsEl('div','新しい専門技能・文明も昇格条件に追加。旧条件の実績・達成記録は引き継ぎます。追加条件によりランクが下がる場合があります。消費や強化失敗で達成済み条件は戻りません。','mini'));
+ renderAutoPanel(root);
  const next=r.next;
  if(next){
   const g=next.guide(),box=wsBox(root,'🎯 次にやること：'+next.title,rankNum(next.count)+' / '+rankNum(next.target));
   box.classList.add('rank-current');box.append(wsProgress({within:next.count,need:next.target}));
-  if(g){box.append(wsEl('p',g.text,'rank-detail'));if(g.req?.length)box.append(wsNeedList(g.req));if(g.actions?.length){const btns=wsEl('div','','ws-actions');for(const a of g.actions)btns.append(wsButton(a.label,a.fn));box.append(btns)}if(g.tab)box.append(wsButton((rankTabNames[g.tab]||g.tab)+'を開く',()=>rankOpen(g.tab,g.filter),false,true));}
-  box.append(wsEl('p','目標セットは現在の採取・加工目標を切り替えます。ランクは目標を設定しなくても実績で進みます。','hint'));
+  if(g){box.append(wsEl('p',g.text,'rank-detail'));if(g.req?.length)box.append(wsNeedList(g.req));if(g.lifeReq?.length)box.append(lifeReqList(g.lifeReq));if(g.actions?.length){const btns=wsEl('div','','ws-actions');for(const a of g.actions)btns.append(wsButton(a.label,a.fn));box.append(btns)}if(g.tab)box.append(wsButton((rankTabNames[g.tab]||g.tab)+'を開く',()=>rankOpen(g.tab,g.filter),false,true));}
+  box.append(wsEl('p','個別の目標セットはランク攻略を一時停止し、現在の目標を切り替えます。ランクは自動でも手動でも実績で進みます。','hint'));
  }
  if(currentGoal())renderGoalPanel(root);
  if(stage){const list=wsBox(root,stage.rank+' への昇格条件');for(const t of stage.tasks){const line=wsEl('div',(t.done?'✅ ':t.id===next?.id?'▶ ':'○ ')+t.title+'　'+(t.done?'達成':rankNum(t.count)+' / '+rankNum(t.target)),'rank-check'+(t.id===next?.id?' rank-check-next':''));list.append(line)}}
@@ -1962,7 +2513,7 @@ function renderRank(root){
  for(const t of r.extra)end.append(wsEl('div',(t.done?'✅ ':'○ ')+t.title+'　'+(t.done?'達成':rankNum(t.count)+' / '+rankNum(t.target)),'rank-check'));root.append(end);
 }
 
-const WS_TABS=[['rank','工房ランク'],['gather','採取'],['warehouse','倉庫'],['process','加工'],['craft','製作'],['equip','装備'],['facility','施設'],['pets','ペット'],['deliver','依頼納品'],['bulk','大量納品'],['museum','博物館'],['gearbook','装備図鑑'],['stats','採取記録'],['growth','ちりつも'],['daily','デイリー'],['village','村づくり'],['research','素材研究']];
+const WS_TABS=[['rank','工房ランク'],['life','専門技能'],['gather','採取'],['warehouse','倉庫'],['process','加工'],['craft','製作'],['equip','装備'],['facility','施設'],['pets','ペット'],['deliver','依頼納品'],['bulk','大量納品'],['museum','博物館'],['gearbook','装備図鑑'],['stats','採取記録'],['growth','ちりつも'],['daily','デイリー'],['village','村づくり'],['research','素材研究']];
 for(const [id,label] of WS_TABS){const b=wsButton(label,()=>{wsTab=id;wsToast='';renderWorkshop()});b.dataset.tab=id;$('wsTabs').append(b)}
 $('typingSessionDetails').addEventListener('toggle',()=>{if($('typingSessionDetails').open)renderTypingSession()});
 $('typingRareDetails').addEventListener('toggle',()=>{if($('typingRareDetails').open)renderTypingRare()});
