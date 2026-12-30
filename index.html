@@ -202,6 +202,9 @@ body.flick-input-active,body.flick-input-active *,body.flick-input-active #passa
 #typingCard.flick-focused.typing-tight #flickPad{margin-inline:12px;padding-bottom:3px}
 @media(max-width:350px){#typingCard.flick-focused #flickPad{margin-inline:16px}}
 
+/* Progressive ruby highlighting: individual kana plus fractional fill of the kanji base. */
+#passage .kana-partial{background:linear-gradient(to right,#d4f4df 0%,#d4f4df var(--kana-fill),transparent var(--kana-fill),transparent 100%);border-radius:3px}
+#passage rt .done{background:#d4f4df;color:#17683d;border-radius:2px}
 </style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換・ひらがな入力対応｜時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 4.1 · 45段階ランク · AI読み仮名・専用フリック</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('kanaPanel').scrollIntoView()">読み仮名</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="rankOpen('rank')">工房ランク</button><button class="secondary" onclick="rankOpen('life')">専門技能</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
 <div class="scribe-level"><strong id="scribeLevel">Lv. 1</strong><span class="scribe-title" id="scribeTitle">見習いの写本職人</span></div>
 <progress id="scribeXpBar" value="0" max="250" aria-label="次のレベルまでの経験値"></progress>
@@ -2897,17 +2900,44 @@ function renderKanaStatus(model){const visible=!!model.q;$('kanaTypingSettings')
  $('kanaEdit').disabled=!model.q;
 }
 function appendOriginalRuby(node,text,from,to,q){if(to<=from)return;let pos=from;for(const r of q?.ruby||[]){if(r.start<pos||r.start+r.text.length>to)continue;node.append(document.createTextNode(text.slice(pos,r.start)));const ruby=document.createElement('ruby'),rt=document.createElement('rt');ruby.append(document.createTextNode(r.text));rt.textContent=r.reading;ruby.append(rt);node.append(ruby);pos=r.start+r.text.length}node.append(document.createTextNode(text.slice(pos,to)))}
+// Map the matched hiragana count to the original reading without splitting Unicode characters.
+function kanaMatchedPrefix(reading,count){
+ let offset=0;for(const c of reading){const next=offset+c.length;if(norm(reading.slice(0,next)).length>count)break;offset=next}return offset
+}
+function appendKanaHighlight(root,text,rawMatched){
+ if(rawMatched>0){const done=document.createElement('span');done.className='done';done.textContent=text.slice(0,rawMatched);root.append(done)}
+ if(rawMatched<text.length)root.append(document.createTextNode(text.slice(rawMatched)))
+}
 function renderKanaPassage(node,model,matched){
  const parts=model.parts,win=settings.window||0;let normalized=0;
  const positions=parts.map(([text,reading])=>{const start=normalized;normalized+=norm(reading).length;return{text,reading,start,end:normalized}});
- const first=win?Math.floor(matched/win)*win:0,last=settings.spoiler?Math.min(win?first+win:Infinity,matched+12):win?first+win:Infinity;
- if(first>0){let e=document.createElement('span');e.className='hiddenpart';e.textContent='… ';node.append(e)}
+ const first=win?Math.min(Math.floor(matched/win)*win,Math.max(0,normalized-1)):0,last=settings.spoiler?Math.min(win?first+win:Infinity,matched+12):win?first+win:Infinity;
+ if(first>0){const e=document.createElement('span');e.className='hiddenpart';e.textContent='… ';node.append(e)}
  let placed=false;
- for(const p of positions){if(p.end<first||p.start>=last)continue;if(!placed&&p.end>matched){const marker=document.createElement('span');marker.id='typingCursor';node.append(marker);placed=true}
- const span=document.createElement('span');if(p.end<=matched)span.className='done';
- if(p.text!==p.reading&&p.reading.trim()){const ruby=document.createElement('ruby'),rt=document.createElement('rt');ruby.append(document.createTextNode(p.text));rt.textContent=p.reading;ruby.append(rt);span.append(ruby)}else span.textContent=p.text;node.append(span)}
- if(!placed){const marker=document.createElement('span');marker.id='typingCursor';node.append(marker)}
- if(last<normalized){let e=document.createElement('span');e.className='hiddenpart';e.textContent=' …';node.append(e)}
+ function mark(parent){if(placed)return;const marker=document.createElement('span');marker.id='typingCursor';marker.setAttribute('aria-hidden','true');parent.append(marker);placed=true}
+ for(const p of positions){
+  if(p.end<first||p.start>=last)continue;
+  const length=p.end-p.start,progress=Math.max(0,Math.min(length,matched-p.start));
+  const rawMatched=p.end<=matched?p.reading.length:matched<p.start?0:kanaMatchedPrefix(p.reading,progress);
+  const here=!placed&&p.end>matched;
+  if(p.text!==p.reading&&p.reading.trim()){
+   // A kanji compound can have several kana per character. Color each typed kana exactly;
+   // the base text fills fractionally until the full reading is entered.
+   if(here)mark(node);
+   const ruby=document.createElement('ruby'),base=document.createElement('span'),rt=document.createElement('rt');
+   if(hira(p.text)===p.reading){appendKanaHighlight(base,p.text,rawMatched)}
+   else{base.textContent=p.text;if(p.end<=matched)base.className='done';else if(progress>0&&length>0){base.className='kana-partial';base.style.setProperty('--kana-fill',String(progress/length*100)+'%')}}
+   appendKanaHighlight(rt,p.reading,rawMatched);ruby.append(base,rt);node.append(ruby);
+  }else{
+   const span=document.createElement('span');
+   if(rawMatched>0){const done=document.createElement('span');done.className='done';done.textContent=p.text.slice(0,rawMatched);span.append(done)}
+   if(here)mark(span);
+   if(rawMatched<p.text.length)span.append(document.createTextNode(p.text.slice(rawMatched)));
+   node.append(span)
+  }
+ }
+ if(!placed)mark(node);
+ if(last<normalized){const e=document.createElement('span');e.className='hiddenpart';e.textContent=' …';node.append(e)}
 }
 $('kanaMode').onchange=async()=>{cancelAdvance();kanaData.enabled=$('kanaMode').checked;try{await dbSet(kanaKey(activeId),kanaData);render()}catch(e){$('feedback').textContent='読み設定の保存に失敗：'+e.message}};
 $('kanaEdit').onclick=()=>{const m=kanaModel();if(!m.q)return;kanaEditStamp=activeId+':'+state.index;$('kanaEditParts').value=JSON.stringify(m.parts,null,2);$('kanaEditBox').hidden=false};
