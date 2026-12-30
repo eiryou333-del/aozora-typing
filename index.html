@@ -205,7 +205,8 @@ body.flick-input-active,body.flick-input-active *,body.flick-input-active #passa
 /* Progressive ruby highlighting: individual kana plus fractional fill of the kanji base. */
 #passage .kana-partial{background:linear-gradient(to right,#d4f4df 0%,#d4f4df var(--kana-fill),transparent var(--kana-fill),transparent 100%);border-radius:3px}
 #passage rt .done{background:#d4f4df;color:#17683d;border-radius:2px}
-</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換・ひらがな入力対応｜時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 4.1 · 45段階ランク · AI読み仮名・専用フリック</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('kanaPanel').scrollIntoView()">読み仮名</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="rankOpen('rank')">工房ランク</button><button class="secondary" onclick="rankOpen('life')">専門技能</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
+#passage .kana-char.done{background:#d4f4df;color:#17683d;border-radius:2px}
+</style></head><body><main><h1>📚 わたしの文学タイピング</h1><p class="muted">青空文庫・登録した小説を最後まで｜漢字変換・ひらがな入力対応｜時間制限なし</p><p id="upgradeNotice">なろう読書拡張版 · タイピング採取工房 4.1 · 45段階ランク · AI読み仮名・専用フリック · 1文字表示</p><nav id="quickNav"><button class="secondary" onclick="document.getElementById('library').scrollIntoView()">本棚</button><button class="secondary" onclick="document.getElementById('narouPanel').scrollIntoView()">次話登録</button><button class="secondary" onclick="document.getElementById('kanaPanel').scrollIntoView()">読み仮名</button><button class="secondary" onclick="document.getElementById('dashboard').scrollIntoView()">記録・実績</button><button class="secondary" onclick="document.getElementById('scribeCollection').open=true;document.getElementById('scribePanel').scrollIntoView()">宝物図鑑</button><button class="secondary" onclick="document.getElementById('workshopPanel').scrollIntoView()">採取工房</button><button class="secondary" onclick="rankOpen('rank')">工房ランク</button><button class="secondary" onclick="rankOpen('life')">専門技能</button><button class="secondary" onclick="openWiki()">攻略Wiki</button><button class="secondary" onclick="document.getElementById('passage').scrollIntoView()">タイピング</button><button class="secondary" onclick="document.getElementById('backup').click()">バックアップ</button></nav><section class="panel extra" id="dashboard"><h2>🏆 写本職人の記録</h2><div id="globalStats" class="stat-grid"></div><h3>直近7日間</h3><div id="weekChart" class="week"></div><details><summary>実績一覧</summary><div id="achievements"></div></details></section><section class="panel extra" id="scribePanel"><h2>🪶 写本職人の成長</h2>
 <div class="scribe-level"><strong id="scribeLevel">Lv. 1</strong><span class="scribe-title" id="scribeTitle">見習いの写本職人</span></div>
 <progress id="scribeXpBar" value="0" max="250" aria-label="次のレベルまでの経験値"></progress>
 <div class="scribe-summary"><span id="scribeXp"></span><span id="scribeRemaining"></span></div>
@@ -2896,7 +2897,7 @@ function setTypingDraft(value){if(kanaModel().active)state.kanaDraft=value;else 
 function activeDraft(){return kanaModel().active?(state.kanaDraft||''):state.draft}
 function renderKanaStatus(model){const visible=!!model.q;$('kanaTypingSettings').hidden=!visible;$('kanaStatus').hidden=!visible;
  syncFlickControls(model);if(!visible)return;$('kanaMode').checked=kanaData.enabled;
- $('kanaStatus').textContent=model.active?'ひらがな入力 · 原文のルビを優先':kanaData.enabled?'読み未登録：この問題は従来の漢字変換で入力できます':'漢字変換モード';
+ $('kanaStatus').textContent=model.active?'ひらがな入力 · 1文字ずつ':kanaData.enabled?'読み未登録：この問題は従来の漢字変換で入力できます':'漢字変換モード';
  $('kanaEdit').disabled=!model.q;
 }
 function appendOriginalRuby(node,text,from,to,q){if(to<=from)return;let pos=from;for(const r of q?.ruby||[]){if(r.start<pos||r.start+r.text.length>to)continue;node.append(document.createTextNode(text.slice(pos,r.start)));const ruby=document.createElement('ruby'),rt=document.createElement('rt');ruby.append(document.createTextNode(r.text));rt.textContent=r.reading;ruby.append(rt);node.append(ruby);pos=r.start+r.text.length}node.append(document.createTextNode(text.slice(pos,to)))}
@@ -2908,8 +2909,25 @@ function appendKanaHighlight(root,text,rawMatched){
  if(rawMatched>0){const done=document.createElement('span');done.className='done';done.textContent=text.slice(0,rawMatched);root.append(done)}
  if(rawMatched<text.length)root.append(document.createTextNode(text.slice(rawMatched)))
 }
+// Create display-only units regardless of how the imported AI groups its answers.
+// Keep the saved readings and correctness checks unchanged.
+function kanaDisplayUnits(parts){
+ const units=[];
+ for(const [text,reading] of parts){
+  if(text===reading){for(const c of text)units.push([c,c]);continue}
+  // Separate matching hiragana at either edge of a mixed kanji/kana word.
+  // The uncertain middle remains a single ruby group.
+  let t=[...text],r=[...reading],head=[],tail=[];
+  const kana=c=>typeof c==='string'&&/^[ぁ-ゖー]$/u.test(c);
+  while(t.length&&r.length&&kana(t[0])&&t[0]===r[0]){const c=t.shift();r.shift();head.push([c,c])}
+  while(t.length&&r.length&&kana(t.at(-1))&&t.at(-1)===r.at(-1)){const c=t.pop();r.pop();tail.unshift([c,c])}
+  if(!t.length||!r.length){units.push([text,reading]);continue}
+  units.push(...head,[t.join(''),r.join('')],...tail)
+ }
+ return units
+}
 function renderKanaPassage(node,model,matched){
- const parts=model.parts,win=settings.window||0;let normalized=0;
+ const parts=kanaDisplayUnits(model.parts),win=settings.window||0;let normalized=0;
  const positions=parts.map(([text,reading])=>{const start=normalized;normalized+=norm(reading).length;return{text,reading,start,end:normalized}});
  const first=win?Math.min(Math.floor(matched/win)*win,Math.max(0,normalized-1)):0,last=settings.spoiler?Math.min(win?first+win:Infinity,matched+12):win?first+win:Infinity;
  if(first>0){const e=document.createElement('span');e.className='hiddenpart';e.textContent='… ';node.append(e)}
@@ -2929,11 +2947,11 @@ function renderKanaPassage(node,model,matched){
    else{base.textContent=p.text;if(p.end<=matched)base.className='done';else if(progress>0&&length>0){base.className='kana-partial';base.style.setProperty('--kana-fill',String(progress/length*100)+'%')}}
    appendKanaHighlight(rt,p.reading,rawMatched);ruby.append(base,rt);node.append(ruby);
   }else{
-   const span=document.createElement('span');
-   if(rawMatched>0){const done=document.createElement('span');done.className='done';done.textContent=p.text.slice(0,rawMatched);span.append(done)}
-   if(here)mark(span);
-   if(rawMatched<p.text.length)span.append(document.createTextNode(p.text.slice(rawMatched)));
-   node.append(span)
+   // Plain kana are actual independent spans: matched characters turn green immediately,
+   // even if the source data grouped 'がわかっ' into one answer part.
+   if(here)mark(node);
+   const span=document.createElement('span');span.className='kana-char'+(p.end<=matched?' done':'');
+   span.textContent=p.text;span.dataset.end=String(p.end);node.append(span)
   }
  }
  if(!placed)mark(node);
